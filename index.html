@@ -1,0 +1,3812 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#062314">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Rota Martins - Gestão Operacional e Financeira</title>
+
+  <!-- SheetJS para Excel .xlsx -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- ================================================================= -->
+  <!-- SEÇÃO 1: ESTILOS VISUAIS MOBILE-FIRST (APP FINTECH DESIGN)        -->
+  <!-- ================================================================= -->
+  <style>
+    :root {
+      --primary-dark: #062314;
+      --primary: #15803d;
+      --primary-hover: #166534;
+      --primary-light: #ecfdf5;
+      --orange: #ea580c;
+      --orange-hover: #c2410c;
+      --orange-light: #fff7ed;
+      --bg: #f4f7f5;
+      --surface: #ffffff;
+      --surface-alt: #f8faf9;
+      --border: #e2e8e4;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --info: #0284c7;
+      --info-light: #e0f2fe;
+      --radius-xs: 8px;
+      --radius-sm: 12px;
+      --radius: 16px;
+      --radius-lg: 22px;
+      --shadow-sm: 0 1px 3px rgba(6, 35, 20, 0.04);
+      --shadow: 0 6px 20px rgba(6, 35, 20, 0.07);
+      --shadow-lg: 0 16px 36px rgba(6, 35, 20, 0.16);
+      --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* UTILITÁRIOS DE VISIBILIDADE RESPONSIVA */
+    .desktop-only { display: none !important; }
+    .mobile-only { display: block; }
+    .mobile-flex { display: flex; }
+
+    @media (min-width: 900px) {
+      .desktop-only { display: inline-flex !important; }
+      .desktop-block { display: block !important; }
+      .mobile-only, .mobile-flex { display: none !important; }
+    }
+
+    /* TOASTS */
+    #toast-container {
+      position: fixed;
+      top: calc(12px + var(--safe-top));
+      left: 12px;
+      right: 12px;
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    @media (min-width: 600px) {
+      #toast-container { left: auto; right: 20px; max-width: 380px; }
+    }
+
+    .toast {
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(10px);
+      color: var(--text);
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-lg);
+      border-left: 5px solid var(--primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+      animation: slideIn 0.25s ease forwards;
+    }
+
+    .toast.success { border-left-color: var(--primary); }
+    .toast.error { border-left-color: var(--danger); }
+    .toast.warning { border-left-color: var(--orange); }
+    .toast.info { border-left-color: var(--info); }
+
+    @keyframes slideIn {
+      from { transform: translateY(-16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* LOGO EM QUADRICULO */
+    .brand-logo-quad {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2.5px;
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .quad-item { border-radius: 3px; }
+    .quad-1, .quad-4 { background-color: var(--primary); }
+    .quad-2, .quad-3 { background-color: var(--orange); }
+
+    /* TELA DE AUTENTICACAO */
+    #auth-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(155deg, var(--primary-dark) 0%, #0d4a25 58%, #07381c 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+
+    .login-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 390px;
+      padding: 32px 24px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+      border-top: 6px solid var(--orange);
+    }
+
+    .login-header-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .login-title {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      letter-spacing: -0.6px;
+    }
+
+    .login-title span { color: var(--orange); }
+
+    /* NAVEGACAO MOBILE INFERIOR (FROSTED GLASS DOCK) */
+    .mobile-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(66px + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(226, 232, 228, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 95;
+      box-shadow: 0 -6px 24px rgba(6, 35, 20, 0.06);
+    }
+
+    @media (min-width: 900px) {
+      .mobile-bottom-nav { display: none; }
+    }
+
+    .b-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      gap: 3px;
+      flex: 1;
+      height: 100%;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .b-nav-item span.icon {
+      font-size: 1.25rem;
+      line-height: 1;
+      transition: var(--transition);
+    }
+
+    .b-nav-item.active {
+      color: var(--orange);
+    }
+
+    .b-nav-item.active span.icon {
+      transform: translateY(-2px) scale(1.1);
+    }
+
+    .b-nav-item.active::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 24px;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: var(--orange);
+    }
+
+    .b-nav-fab {
+      background: linear-gradient(135deg, #ea580c 0%, #f97316 100%);
+      color: #fff;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      font-weight: 400;
+      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.45);
+      border: 4px solid #ffffff;
+      transform: translateY(-16px);
+      cursor: pointer;
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+
+    .b-nav-fab:active {
+      transform: translateY(-14px) scale(0.92);
+    }
+
+    /* SIDEBAR (DESKTOP E GAVETA MOBILE) */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 35, 20, 0.6);
+      backdrop-filter: blur(3px);
+      z-index: 998;
+    }
+
+    .sidebar-overlay.open { display: block !important; }
+
+    .sidebar {
+      width: 268px;
+      background-color: var(--primary-dark);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 999;
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    @media (min-width: 900px) {
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+      }
+      .sidebar-close-btn { display: none !important; }
+    }
+
+    @media (max-width: 899px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+        box-shadow: var(--shadow-lg);
+        padding-top: var(--safe-top);
+        padding-bottom: var(--safe-bottom);
+      }
+      .sidebar.open { transform: translateX(0); }
+    }
+
+    .sidebar-brand {
+      padding: 18px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sidebar-brand-inner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar-brand span {
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.5px;
+    }
+
+    .sidebar-brand span b { color: var(--orange); }
+
+    .nav-links {
+      list-style: none;
+      padding: 14px 10px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      margin-bottom: 4px;
+      transition: var(--transition);
+      min-height: 46px;
+    }
+
+    .nav-btn:hover { background-color: rgba(255, 255, 255, 0.08); color: #fff; }
+    .nav-btn.active {
+      background-color: var(--orange);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.25);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.85rem;
+    }
+
+    /* AREA PRINCIPAL (SCROLL NATIVO SUAVE) */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      gap: 8px;
+      min-height: 58px;
+    }
+
+    @media (min-width: 900px) {
+      header { padding: 12px 24px; }
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .menu-trigger-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 1.2rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 900px) {
+      .menu-trigger-btn { display: none; }
+    }
+
+    .header-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    #page-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .cloud-sync-widget-discreet {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: var(--transition);
+      min-height: 34px;
+    }
+
+    .cloud-sync-widget-discreet:active { transform: scale(0.95); }
+
+    @media (max-width: 460px) {
+      .cloud-sync-text-label { display: none; }
+      .cloud-sync-widget-discreet { padding: 6px 8px; }
+    }
+
+    .cloud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .cloud-dot.pending { background: #f59e0b; }
+    .cloud-dot.syncing { background: #3b82f6; animation: pulse 1s infinite; }
+    .cloud-dot.error { background: #ef4444; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+    }
+
+    .header-user-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--primary-light);
+      border: 1px solid #bbf7d0;
+      color: var(--primary-dark);
+      padding: 6px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+      max-width: 125px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-height: 34px;
+    }
+
+    @media (min-width: 900px) {
+      .header-user-badge { max-width: none; padding: 6px 12px; font-size: 0.8rem; }
+    }
+
+    .btn-hero-launch {
+      background: linear-gradient(135deg, #ea580c 0%, #f97316 100%);
+      color: #ffffff !important;
+      font-weight: 800 !important;
+      font-size: 0.86rem !important;
+      padding: 8px 16px !important;
+      border-radius: 24px !important;
+      border: none !important;
+      box-shadow: 0 4px 14px rgba(234, 88, 12, 0.38);
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: var(--transition);
+      min-height: 38px;
+    }
+
+    .btn-hero-launch:hover { filter: brightness(1.05); }
+    .btn-hero-launch:active { transform: scale(0.96); }
+
+    /* AREA DE CONTEUDO (COM ESPACO EXTRA PARA O DOCK MOBILE) */
+    .content-area {
+      padding: 14px 14px calc(98px + var(--safe-bottom));
+      flex: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    @media (min-width: 900px) {
+      .content-area { padding: 24px; }
+    }
+
+    .tab-section {
+      display: none;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .tab-section.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* BOTOES E CARDS FINTECH */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: var(--radius-xs);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: var(--transition);
+      text-decoration: none;
+      user-select: none;
+      min-height: 44px;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-orange { background: var(--orange); color: #fff; }
+    .btn-orange:hover { background: var(--orange-hover); }
+    .btn-outline { background: #fff; border-color: var(--border-strong); color: var(--text); }
+    .btn-outline:hover { background: var(--surface-alt); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger-soft { background: var(--danger-light); color: var(--danger); }
+    .btn-sm { padding: 6px 12px; font-size: 0.78rem; min-height: 36px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+
+    .card-header-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.2px;
+    }
+
+    /* HERO CARD DE SALDO MOBILE */
+    .hero-balance-card {
+      background: linear-gradient(140deg, var(--primary-dark) 0%, #0d4a25 70%, #115e30 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 20px 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-balance-card::after {
+      content: '';
+      position: absolute;
+      top: -40px;
+      right: -30px;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(234, 88, 12, 0.28) 0%, rgba(234, 88, 12, 0) 70%);
+      pointer-events: none;
+    }
+
+    .hero-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .hero-balance-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #a7f3d0;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .btn-privacy-eye {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+
+    .btn-privacy-eye:active { transform: scale(0.92); }
+
+    .hero-balance-val {
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: -0.8px;
+      margin-bottom: 16px;
+      line-height: 1.1;
+    }
+
+    .hero-sub-indicators {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      padding-top: 12px;
+    }
+
+    .hero-sub-item span.title {
+      font-size: 0.66rem;
+      color: #cbd5e1;
+      display: block;
+      margin-bottom: 3px;
+      font-weight: 600;
+    }
+
+    .hero-sub-item span.val {
+      font-size: 0.84rem;
+      font-weight: 800;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ATALHOS RAPIDOS MOBILE (FINTECH ACTION BAR) */
+    .quick-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .quick-action-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .quick-action-btn:active {
+      transform: scale(0.95);
+      background: var(--surface-alt);
+    }
+
+    .qa-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .qa-icon.rec { background: #dcfce7; color: var(--primary); }
+    .qa-icon.desp { background: #fee2e2; color: var(--danger); }
+    .qa-icon.ret { background: #ffedd5; color: var(--orange); }
+    .qa-icon.dre { background: #e0f2fe; color: var(--info); }
+
+    .quick-action-btn span.qa-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    /* FILTROS COMPACTOS */
+    .filter-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .period-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-group { margin-bottom: 12px; text-align: left; }
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xs);
+      font-size: 16px; /* Previne Auto-Zoom no iOS */
+      outline: none;
+      transition: var(--transition);
+      background: #fff;
+      color: var(--text);
+      min-height: 44px;
+    }
+
+    @media (min-width: 900px) {
+      .form-control { font-size: 0.9rem; }
+    }
+
+    .form-control:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 600px) {
+      .form-row { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    }
+
+    /* BARRA DE BUSCA + CHIPS DE FILTRO NO EXTRATO */
+    .search-box-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-box-wrap input {
+      padding-left: 38px;
+      background: var(--surface-alt);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .chips-scroll-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      align-items: center;
+    }
+
+    .chips-scroll-bar::-webkit-scrollbar { display: none; }
+
+    .filter-chip {
+      padding: 7px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: var(--transition);
+      min-height: 34px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .filter-chip.active {
+      background: var(--primary-dark);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+
+    .advanced-filters-collapse {
+      display: none;
+      padding-top: 12px;
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .advanced-filters-collapse.open { display: block; }
+
+    /* RESUMO DO EXTRATO FILTRADO */
+    .filtered-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .fs-item span.lbl {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .fs-item span.num {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    /* FEED DE TRANSACOES MOBILE (NUBANK STYLE) */
+    .mobile-tx-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 900px) {
+      .mobile-tx-feed { display: none; }
+    }
+
+    .tx-feed-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 11px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tx-feed-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .tx-feed-icon.receita { background: #dcfce7; color: #15803d; }
+    .tx-feed-icon.despesa { background: #fee2e2; color: #b91c1c; }
+    .tx-feed-icon.retirada { background: #ffedd5; color: #c2410c; }
+
+    .tx-feed-info { flex: 1; min-width: 0; }
+    .tx-feed-info .desc {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .tx-feed-info .sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+
+    .tx-feed-actions {
+      margin-top: 8px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tx-mini-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      min-height: 28px;
+    }
+
+    .tx-mini-btn.danger {
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: var(--danger);
+    }
+
+    .tx-feed-val { text-align: right; flex-shrink: 0; }
+    .tx-feed-val .amount { font-size: 0.95rem; font-weight: 900; white-space: nowrap; }
+    .tx-feed-val .status-pill {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-size: 0.64rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    /* TABELA DESKTOP */
+    .table-container {
+      display: none;
+      overflow-x: auto;
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    @media (min-width: 900px) {
+      .table-container { display: block; }
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.86rem;
+      min-width: 520px;
+    }
+
+    th {
+      background: var(--surface-alt);
+      padding: 11px 14px;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .badge-receita { background: #dcfce7; color: #15803d; }
+    .badge-despesa { background: #fee2e2; color: #b91c1c; }
+    .badge-retirada { background: #ffedd5; color: #c2410c; }
+    .badge-pago { background: #e0f2fe; color: #0369a1; }
+    .badge-pendente { background: #fef3c7; color: #b45309; }
+
+    /* CARDS MOBILE PARA CATEGORIAS, SOCIOS, FECHAMENTO E DRE */
+    .mobile-cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 900px) {
+      .mobile-cards-list { display: none; }
+    }
+
+    .m-data-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .m-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .m-card-kv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .m-kv span.k {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .m-kv span.v {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .partner-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--primary-dark);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* BARRA DE COTAS SOCIETARIAS */
+    .quota-bar-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .quota-progress-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .quota-progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 10px;
+      transition: width 0.3s ease;
+    }
+
+    /* DRE MOBILE LIST */
+    .dre-mobile-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+      font-size: 0.86rem;
+    }
+
+    .dre-mobile-row.header-row {
+      font-weight: 800;
+      border-radius: 8px;
+      margin-top: 6px;
+      border-bottom: none;
+    }
+
+    .dre-mobile-row.sub-row {
+      padding-left: 20px;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    /* GRID DE GRAFICOS */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 900px) {
+      .charts-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      height: 220px;
+    }
+
+    .chart-legend-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 14px;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* SEGMENTED CONTROL PARA MODAL MOBILE */
+    .segmented-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      padding: 10px 8px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: var(--transition);
+      min-height: 40px;
+    }
+
+    .seg-btn.active-rec {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .seg-btn.active-desp {
+      background: var(--danger);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .seg-btn.active-pago {
+      background: var(--primary-dark);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .seg-btn.active-pend {
+      background: var(--orange);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* MODAIS COM FORMATO BOTTOM SHEET NO MOBILE */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 35, 20, 0.7);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 1000;
+      padding: 0;
+    }
+
+    @media (min-width: 768px) {
+      .modal-overlay { align-items: center; padding: 16px; }
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 24px 24px 0 0;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: var(--shadow-lg);
+      max-height: 92dvh;
+      display: flex;
+      flex-direction: column;
+      animation: sheetUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @media (min-width: 768px) {
+      .modal-card {
+        border-radius: var(--radius-lg);
+        animation: popModal 0.22s ease forwards;
+      }
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    @keyframes popModal {
+      from { transform: scale(0.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-handle-bar {
+      width: 44px;
+      height: 5px;
+      background: #cbd5e1;
+      border-radius: 4px;
+      margin: 10px auto 2px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 768px) {
+      .modal-handle-bar { display: none; }
+    }
+
+    .modal-header {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-footer {
+      padding: 12px 18px calc(12px + var(--safe-bottom));
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 10px;
+      background: var(--surface-alt);
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 768px) {
+      .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        padding: 14px 18px;
+      }
+    }
+
+    /* IMPRESSÃO */
+    @media print {
+      .sidebar, header, .mobile-bottom-nav, .filter-card, .btn { display: none !important; }
+      .content-area { padding: 0 !important; }
+      .table-container { display: block !important; border: none; }
+      .mobile-cards-list { display: none !important; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast-container"></div>
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar(false)"></div>
+
+  <!-- ================================================================= -->
+  <!-- TELA DE AUTENTICACAO                                              -->
+  <!-- ================================================================= -->
+  <div id="auth-screen">
+    <div class="login-card">
+      <div class="login-header-logo">
+        <div class="brand-logo-quad">
+          <div class="quad-item quad-1"></div>
+          <div class="quad-item quad-2"></div>
+          <div class="quad-item quad-3"></div>
+          <div class="quad-item quad-4"></div>
+        </div>
+        <div class="login-title">Rota <span>Martins</span></div>
+      </div>
+      <p style="color: var(--text-muted); font-size: 0.86rem; margin-bottom: 22px; font-weight: 500;">
+        Painel de Gestão Operacional e Financeira
+      </p>
+
+      <form id="form-auth" onsubmit="handleAuthSubmit(event)">
+        <div class="form-group">
+          <label>Identificação</label>
+          <select id="login-partner-select" class="form-control" onchange="checkPartnerHasPassword()" required></select>
+        </div>
+
+        <div id="first-access-notice" style="display:none; background:#ffedd5; border:1px solid #fed7aa; padding:10px; border-radius:10px; font-size:0.8rem; color:#9a3412; margin-bottom:12px; text-align:left;">
+          🔑 <strong>Primeiro Acesso!</strong> Cadastre sua senha pessoal para os próximos acessos.
+        </div>
+
+        <div class="form-group">
+          <label id="password-label">Senha de Acesso</label>
+          <input type="password" id="login-password" class="form-control" placeholder="Digite sua senha" required>
+        </div>
+
+        <div class="form-group" id="confirm-password-container" style="display:none;">
+          <label>Confirme a Nova Senha</label>
+          <input type="password" id="login-password-confirm" class="form-control" placeholder="Repita a nova senha">
+        </div>
+
+        <button type="submit" id="auth-submit-btn" class="btn btn-orange" style="width: 100%; margin-top:8px;">
+          Entrar no Sistema
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- SIDEBAR (DESKTOP E MENU GAVETA MOBILE)                            -->
+  <!-- ================================================================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-inner">
+        <div class="brand-logo-quad">
+          <div class="quad-item quad-1"></div>
+          <div class="quad-item quad-2"></div>
+          <div class="quad-item quad-3"></div>
+          <div class="quad-item quad-4"></div>
+        </div>
+        <span>Rota <b>Martins</b></span>
+      </div>
+      <button type="button" class="btn btn-sm sidebar-close-btn" style="background:rgba(255,255,255,0.1); border:none; color:#fff; font-size:1.1rem; min-height:36px;" onclick="toggleSidebar(false)">✕</button>
+    </div>
+
+    <ul class="nav-links">
+      <li><button type="button" class="nav-btn active" onclick="navigate('dashboard')">📊 Dashboard</button></li>
+      <li><button type="button" class="nav-btn" onclick="navigate('lancamentos')">💳 Extrato e Lançamentos</button></li>
+      <li><button type="button" class="nav-btn" onclick="navigate('categorias')">🏷️ Categorias</button></li>
+      <li><button type="button" class="nav-btn" onclick="navigate('socios')">👥 Sócios e Rateio</button></li>
+      <li><button type="button" class="nav-btn" onclick="navigate('fechamento')">📅 Fechamento Mensal</button></li>
+      <li><button type="button" class="nav-btn" onclick="navigate('relatorios')">📑 Relatórios e DRE</button></li>
+      <li><button type="button" class="nav-btn" onclick="navigate('backup')">💾 Backup Excel (.xlsx)</button></li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div style="font-weight:700; color:#fff; margin-bottom:10px;" id="sidebar-logged-user">Sócio: -</div>
+      <button type="button" class="btn btn-sm btn-outline" style="width:100%; background:transparent; color:#fff; border-color:rgba(255,255,255,0.28);" onclick="logout()">
+        🚪 Desconectar
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================================================================= -->
+  <!-- CONTEUDO PRINCIPAL                                                -->
+  <!-- ================================================================= -->
+  <div class="main-wrapper">
+    <header>
+      <div class="header-left">
+        <button type="button" class="menu-trigger-btn" onclick="toggleSidebar(true)" aria-label="Abrir Menu">☰</button>
+        <div class="header-title-wrap">
+          <div class="brand-logo-quad" style="width:20px; height:20px;">
+            <div class="quad-item quad-1"></div>
+            <div class="quad-item quad-2"></div>
+            <div class="quad-item quad-3"></div>
+            <div class="quad-item quad-4"></div>
+          </div>
+          <h2 id="page-title">Dashboard</h2>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="cloud-sync-widget-discreet" onclick="syncCloudNow()" title="Clique para sincronizar com o Google Sheets">
+          <span class="cloud-dot" id="cloud-status-dot"></span>
+          <span class="cloud-sync-text-label" id="cloud-status-text">Conectado</span>
+        </div>
+
+        <div class="header-user-badge">
+          <span id="header-user-icon">🟢</span>
+          <span id="header-user-name">Sócio</span>
+        </div>
+
+        <button type="button" class="btn-hero-launch desktop-only" onclick="openLancamentoModal()">
+          <span>＋</span> <span>Lançar</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="content-area">
+
+      <!-- ============================================================= -->
+      <!-- ABA 1: DASHBOARD                                              -->
+      <!-- ============================================================= -->
+      <section id="tab-dashboard" class="tab-section active">
+
+        <!-- HERO CARD DE SALDO FINTECH -->
+        <div class="hero-balance-card">
+          <div class="hero-top-row">
+            <span class="hero-balance-label">Disponibilidade em Caixa</span>
+            <button type="button" class="btn-privacy-eye" id="btn-privacy-toggle" onclick="togglePrivacyMode()" title="Ocultar/Mostrar Valores">👁️</button>
+          </div>
+          <div class="hero-balance-val tabular-nums sensitive-val" id="kpi-saldo">R$ 0,00</div>
+
+          <div class="hero-sub-indicators">
+            <div class="hero-sub-item">
+              <span class="title">Entradas</span>
+              <span class="val tabular-nums sensitive-val" id="kpi-receitas" style="color:#6ee7b7;">R$ 0,00</span>
+            </div>
+            <div class="hero-sub-item">
+              <span class="title">Saídas</span>
+              <span class="val tabular-nums sensitive-val" id="kpi-despesas" style="color:#fca5a5;">R$ 0,00</span>
+            </div>
+            <div class="hero-sub-item">
+              <span class="title">Retiradas</span>
+              <span class="val tabular-nums sensitive-val" id="kpi-retiradas" style="color:#fdba74;">R$ 0,00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ATALHOS RAPIDOS PARA POLEGAR -->
+        <div class="quick-actions-grid">
+          <button type="button" class="quick-action-btn" onclick="openQuickLancamento('Receita')">
+            <div class="qa-icon rec">↓</div>
+            <span class="qa-label">+ Receita</span>
+          </button>
+          <button type="button" class="quick-action-btn" onclick="openQuickLancamento('Despesa')">
+            <div class="qa-icon desp">↑</div>
+            <span class="qa-label">+ Despesa</span>
+          </button>
+          <button type="button" class="quick-action-btn" onclick="openQuickLancamento('Despesa', 'Retiradas')">
+            <div class="qa-icon ret">🤝</div>
+            <span class="qa-label">Retirada</span>
+          </button>
+          <button type="button" class="quick-action-btn" onclick="navigate('relatorios')">
+            <div class="qa-icon dre">📑</div>
+            <span class="qa-label">Ver DRE</span>
+          </button>
+        </div>
+
+        <!-- FILTRO DE PERIODO SIDE-BY-SIDE -->
+        <div class="filter-card">
+          <div class="period-grid-2">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Ano</label>
+              <select id="dash-filter-year" class="form-control" onchange="renderDashboard()">
+                <option value="" selected>Todos os Anos</option>
+                <option value="2027">2027</option>
+                <option value="2026">2026</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Mês</label>
+              <select id="dash-filter-month" class="form-control" onchange="renderDashboard()">
+                <option value="" selected>Todos os Meses</option>
+                <option value="01">Janeiro</option>
+                <option value="02">Fevereiro</option>
+                <option value="03">Março</option>
+                <option value="04">Abril</option>
+                <option value="05">Maio</option>
+                <option value="06">Junho</option>
+                <option value="07">Julho</option>
+                <option value="08">Agosto</option>
+                <option value="09">Setembro</option>
+                <option value="10">Outubro</option>
+                <option value="11">Novembro</option>
+                <option value="12">Dezembro</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 GRAFICOS INTERATIVOS -->
+        <div class="charts-grid">
+          <!-- Grafico 1: Fluxo 12 Meses -->
+          <div class="card">
+            <div class="card-header-flex">
+              <h3 class="card-title">Fluxo Anual (Jan–Dez)</h3>
+              <div style="display:flex; gap:10px; font-size:0.72rem; font-weight:700;">
+                <span style="display:inline-flex; align-items:center; gap:4px;"><span class="legend-dot" style="background:#15803d;"></span> Receitas</span>
+                <span style="display:inline-flex; align-items:center; gap:4px;"><span class="legend-dot" style="background:#ea580c;"></span> Saídas</span>
+              </div>
+            </div>
+            <div class="canvas-box"><canvas id="chart-fluxo"></canvas></div>
+          </div>
+
+          <!-- Grafico 2: Despesas por Categoria -->
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:10px;">Despesas por Categoria</h3>
+            <div class="canvas-box" style="height:185px;"><canvas id="chart-despesas"></canvas></div>
+            <div class="chart-legend-pills" id="despesas-legend-container"></div>
+          </div>
+
+          <!-- Grafico 3: Retiradas Segregadas por Socio -->
+          <div class="card" style="grid-column: 1 / -1;">
+            <div class="card-header-flex">
+              <h3 class="card-title" style="color:var(--orange);">Retiradas por Sócio</h3>
+              <span id="total-retiradas-badge" class="tabular-nums sensitive-val" style="font-size:0.78rem; font-weight:800; color:var(--text-muted);">Total: R$ 0,00</span>
+            </div>
+            <div class="canvas-box" id="retiradas-canvas-box" style="height: 150px;"><canvas id="chart-retiradas-socios"></canvas></div>
+            <div id="retiradas-socios-cards" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap:8px; margin-top:12px;"></div>
+          </div>
+        </div>
+
+        <!-- MOVIMENTACOES RECENTES -->
+        <div class="card">
+          <div class="card-header-flex">
+            <h3 class="card-title">Movimentações Recentes</h3>
+            <button type="button" class="btn btn-sm btn-outline" onclick="navigate('lancamentos')">Ver Extrato Completo</button>
+          </div>
+
+          <div class="mobile-tx-feed" id="dashboard-tx-feed"></div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Tipo</th>
+                  <th>Categoria</th>
+                  <th>Descrição</th>
+                  <th>Sócio</th>
+                  <th>Valor</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================= -->
+      <!-- ABA 2: LANCAMENTOS FINANCEIROS                                -->
+      <!-- ============================================================= -->
+      <section id="tab-lancamentos" class="tab-section">
+        <div class="filter-card">
+          <!-- Busca Rápida -->
+          <div class="search-box-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="search" id="filter-search" class="form-control" placeholder="Buscar descrição, categoria ou sócio..." oninput="renderLancamentos()">
+          </div>
+
+          <!-- Chips Rápidos -->
+          <div class="chips-scroll-bar">
+            <button type="button" class="filter-chip active" data-type-chip="" onclick="setTypeFilterChip(this, '')">Todos</button>
+            <button type="button" class="filter-chip" data-type-chip="Receita" onclick="setTypeFilterChip(this, 'Receita')">↓ Receitas</button>
+            <button type="button" class="filter-chip" data-type-chip="Despesa" onclick="setTypeFilterChip(this, 'Despesa')">↑ Despesas</button>
+            <button type="button" class="filter-chip" id="btn-toggle-adv-filters" onclick="toggleAdvancedFilters()">⚙️ Mais Filtros</button>
+          </div>
+
+          <input type="hidden" id="filter-type" value="">
+
+          <!-- Filtros Avançados Retráteis -->
+          <div class="advanced-filters-collapse" id="advanced-filters-box">
+            <div class="period-grid-2" style="margin-bottom:10px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Ano</label>
+                <select id="filter-year" class="form-control" onchange="renderLancamentos()">
+                  <option value="" selected>Todos os Anos</option>
+                  <option value="2027">2027</option>
+                  <option value="2026">2026</option>
+                  <option value="2025">2025</option>
+                  <option value="2024">2024</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Mês</label>
+                <select id="filter-month" class="form-control" onchange="renderLancamentos()">
+                  <option value="" selected>Todos os Meses</option>
+                  <option value="01">Janeiro</option>
+                  <option value="02">Fevereiro</option>
+                  <option value="03">Março</option>
+                  <option value="04">Abril</option>
+                  <option value="05">Maio</option>
+                  <option value="06">Junho</option>
+                  <option value="07">Julho</option>
+                  <option value="08">Agosto</option>
+                  <option value="09">Setembro</option>
+                  <option value="10">Outubro</option>
+                  <option value="11">Novembro</option>
+                  <option value="12">Dezembro</option>
+                </select>
+              </div>
+            </div>
+            <div class="period-grid-2">
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Categoria</label>
+                <select id="filter-cat" class="form-control" onchange="renderLancamentos()"></select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Sócio</label>
+                <select id="filter-partner" class="form-control" onchange="renderLancamentos()"></select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Faixa de Resumo do Filtro -->
+        <div class="filtered-summary-strip">
+          <div class="fs-item">
+            <span class="lbl">Entradas</span>
+            <span class="num tabular-nums sensitive-val" id="ext-sum-rec" style="color:var(--primary);">R$ 0,00</span>
+          </div>
+          <div class="fs-item">
+            <span class="lbl">Saídas</span>
+            <span class="num tabular-nums sensitive-val" id="ext-sum-desp" style="color:var(--danger);">R$ 0,00</span>
+          </div>
+          <div class="fs-item">
+            <span class="lbl">Saldo</span>
+            <span class="num tabular-nums sensitive-val" id="ext-sum-saldo">R$ 0,00</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="mobile-tx-feed" id="lancamentos-tx-feed"></div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Tipo</th>
+                  <th>Categoria</th>
+                  <th>Descrição</th>
+                  <th>Sócio</th>
+                  <th>Valor</th>
+                  <th>Status</th>
+                  <th style="text-align:right;">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="lancamentos-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================= -->
+      <!-- ABA 3: CATEGORIAS                                             -->
+      <!-- ============================================================= -->
+      <section id="tab-categorias" class="tab-section">
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:12px;">Cadastrar Nova Categoria</h3>
+          <form id="form-category" onsubmit="saveCategorySubmit(event)">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Nome da Categoria</label>
+                <input type="text" id="cat-name-input" class="form-control" placeholder="Ex: Manutenção, Frete..." required>
+              </div>
+              <div class="form-group">
+                <label>Tipo de Fluxo</label>
+                <select id="cat-type-input" class="form-control" required>
+                  <option value="" disabled selected>Selecione o Tipo</option>
+                  <option value="Receita">Receita</option>
+                  <option value="Despesa">Despesa</option>
+                </select>
+              </div>
+              <div class="form-group" style="display:flex; align-items:flex-end;">
+                <button type="submit" class="btn btn-primary" style="width:100%;">＋ Adicionar Categoria</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:12px;">Categorias Ativas</h3>
+
+          <!-- Mobile Cards -->
+          <div class="mobile-cards-list" id="categories-mobile-list"></div>
+
+          <!-- Desktop Table -->
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome da Categoria</th>
+                  <th>Classificação</th>
+                  <th style="text-align:right;">Ação</th>
+                </tr>
+              </thead>
+              <tbody id="categories-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================= -->
+      <!-- ABA 4: CONTROLE DE SOCIOS E RATEIO                            -->
+      <!-- ============================================================= -->
+      <section id="tab-socios" class="tab-section">
+        <div class="card-header-flex">
+          <h3 class="card-title">Quadro Societário e Cotas</h3>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openPartnerModal()">＋ Incluir Sócio</button>
+        </div>
+
+        <!-- Barra de Progresso das Cotas -->
+        <div class="quota-bar-wrap">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.8rem; font-weight:700;">
+            <span>Distribuição Total das Cotas</span>
+            <span id="quota-total-label" class="tabular-nums">100%</span>
+          </div>
+          <div class="quota-progress-track">
+            <div class="quota-progress-fill" id="quota-progress-fill" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <!-- Mobile Cards -->
+        <div class="mobile-cards-list" id="partners-mobile-list"></div>
+
+        <!-- Desktop Table -->
+        <div class="card desktop-block" style="display:none;">
+          <div class="table-container" style="display:block; border:none;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome do Sócio</th>
+                  <th>Cota Societária (%)</th>
+                  <th>Total Retirado</th>
+                  <th>Segurança</th>
+                  <th style="text-align:right;">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="partners-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================= -->
+      <!-- ABA 5: FECHAMENTO MENSAL E RATEIO DE LUCRO                    -->
+      <!-- ============================================================= -->
+      <section id="tab-fechamento" class="tab-section">
+        <div class="filter-card">
+          <div class="period-grid-2" style="margin-bottom:10px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Ano de Apuração</label>
+              <select id="close-year" class="form-control" onchange="calcFechamentoMensal()">
+                <option value="" selected>Todos os Anos</option>
+                <option value="2027">2027</option>
+                <option value="2026">2026</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Mês de Apuração</label>
+              <select id="close-month" class="form-control" onchange="calcFechamentoMensal()">
+                <option value="" selected>Todos os Meses</option>
+                <option value="01">Janeiro</option>
+                <option value="02">Fevereiro</option>
+                <option value="03">Março</option>
+                <option value="04">Abril</option>
+                <option value="05">Maio</option>
+                <option value="06">Junho</option>
+                <option value="07">Julho</option>
+                <option value="08">Agosto</option>
+                <option value="09">Setembro</option>
+                <option value="10">Outubro</option>
+                <option value="11">Novembro</option>
+                <option value="12">Dezembro</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" class="btn btn-orange" onclick="calcFechamentoMensal()" style="width:100%;">Recalcular Fechamento</button>
+        </div>
+
+        <div class="hero-balance-card" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);">
+          <span class="hero-balance-label" style="color:#fdba74;">Lucro Líquido Distribuível</span>
+          <div class="hero-balance-val tabular-nums sensitive-val" id="fech-lucro">R$ 0,00</div>
+
+          <div class="hero-sub-indicators" style="grid-template-columns: 1fr 1fr;">
+            <div class="hero-sub-item">
+              <span class="title">Faturamento Bruto</span>
+              <span class="val tabular-nums sensitive-val" id="fech-receitas" style="color:#6ee7b7;">R$ 0,00</span>
+            </div>
+            <div class="hero-sub-item">
+              <span class="title">Despesas Operacionais</span>
+              <span class="val tabular-nums sensitive-val" id="fech-despesas" style="color:#fca5a5;">R$ 0,00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:12px;">Rateio Proporcional às Cotas</h3>
+
+          <!-- Mobile Cards -->
+          <div class="mobile-cards-list" id="fechamento-mobile-list"></div>
+
+          <!-- Desktop Table -->
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Sócio</th>
+                  <th>Cota (%)</th>
+                  <th>Direito sobre o Lucro</th>
+                  <th>Retiradas Realizadas</th>
+                  <th>Saldo Líquido a Receber</th>
+                </tr>
+              </thead>
+              <tbody id="fechamento-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================= -->
+      <!-- ABA 6: RELATORIOS E DRE                                       -->
+      <!-- ============================================================= -->
+      <section id="tab-relatorios" class="tab-section">
+        <div class="card">
+          <div class="card-header-flex">
+            <h3 class="card-title">Demonstração do Resultado (DRE)</h3>
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Imprimir PDF</button>
+          </div>
+
+          <div class="period-grid-2" style="margin-bottom: 14px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Ano do DRE</label>
+              <select id="dre-filter-year" class="form-control" onchange="renderDRE()">
+                <option value="" selected>Todos os Anos</option>
+                <option value="2027">2027</option>
+                <option value="2026">2026</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Mês do DRE</label>
+              <select id="dre-filter-month" class="form-control" onchange="renderDRE()">
+                <option value="" selected>Todos os Meses</option>
+                <option value="01">Janeiro</option>
+                <option value="02">Fevereiro</option>
+                <option value="03">Março</option>
+                <option value="04">Abril</option>
+                <option value="05">Maio</option>
+                <option value="06">Junho</option>
+                <option value="07">Julho</option>
+                <option value="08">Agosto</option>
+                <option value="09">Setembro</option>
+                <option value="10">Outubro</option>
+                <option value="11">Novembro</option>
+                <option value="12">Dezembro</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Mobile DRE List -->
+          <div class="mobile-cards-list" id="dre-mobile-body" style="gap:0;"></div>
+
+          <!-- Desktop DRE Table -->
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Estrutura Contábil</th>
+                  <th style="text-align:right;">Total Consolidado</th>
+                </tr>
+              </thead>
+              <tbody id="dre-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================= -->
+      <!-- ABA 7: BACKUP EXCEL NATIVO (.XLSX)                            -->
+      <!-- ============================================================= -->
+      <section id="tab-backup" class="tab-section">
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:6px;">1. Planilha Exemplo (.xlsx)</h3>
+          <p style="color:var(--text-muted); font-size:0.84rem; margin-bottom:14px; line-height:1.4;">
+            Baixe o modelo pré-formatado do Excel com as colunas corretas para importação:
+          </p>
+          <button type="button" class="btn btn-outline" style="width:100%;" onclick="downloadSampleXLSX()">
+            📥 Baixar Modelo (.xlsx)
+          </button>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:6px;">2. Exportar Base para Excel (.xlsx)</h3>
+          <p style="color:var(--text-muted); font-size:0.84rem; margin-bottom:14px; line-height:1.4;">
+            Gera um arquivo oficial do Microsoft Excel com todos os lançamentos registrados:
+          </p>
+          <button type="button" class="btn btn-primary" style="width:100%;" onclick="exportToXLSX()">📊 Exportar Planilha (.xlsx)</button>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:6px;">3. Importar Base do Excel (.xlsx)</h3>
+          <p style="color:var(--text-muted); font-size:0.84rem; margin-bottom:12px; line-height:1.4;">
+            Selecione uma planilha <code>.xlsx</code> com lançamentos para restaurar no sistema:
+          </p>
+          <input type="file" id="excel-import-file" accept=".xlsx" class="form-control" style="margin-bottom:12px; padding:8px;">
+          <button type="button" class="btn btn-orange" style="width:100%;" onclick="importFromXLSX()">📥 Restaurar Lançamentos (.xlsx)</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- BARRA DE NAVEGACAO MOBILE INFERIOR (HERO DOCK)                    -->
+  <!-- ================================================================= -->
+  <nav class="mobile-bottom-nav">
+    <button type="button" class="b-nav-item active" id="bnav-dashboard" onclick="navigate('dashboard')">
+      <span class="icon">📊</span>
+      <span>Início</span>
+    </button>
+    <button type="button" class="b-nav-item" id="bnav-lancamentos" onclick="navigate('lancamentos')">
+      <span class="icon">💳</span>
+      <span>Extrato</span>
+    </button>
+    <button type="button" class="b-nav-fab" onclick="openLancamentoModal()" aria-label="Novo Lançamento">
+      <span>＋</span>
+    </button>
+    <button type="button" class="b-nav-item" id="bnav-socios" onclick="navigate('socios')">
+      <span class="icon">👥</span>
+      <span>Sócios</span>
+    </button>
+    <button type="button" class="b-nav-item" id="bnav-fechamento" onclick="navigate('fechamento')">
+      <span class="icon">📅</span>
+      <span>Rateio</span>
+    </button>
+  </nav>
+
+  <!-- ================================================================= -->
+  <!-- MODAL DE NOVO LANCAMENTO (BOTTOM SHEET NO MOBILE)                 -->
+  <!-- ================================================================= -->
+  <div class="modal-overlay" id="modal-lancamento">
+    <div class="modal-card">
+      <div class="modal-handle-bar"></div>
+      <div class="modal-header">
+        <h3 id="modal-title" style="font-size:1rem; font-weight:800;">Lançamento Financeiro</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeLancamentoModal()" style="border:none; font-size:1.25rem; min-height:36px;">✕</button>
+      </div>
+      <form id="form-lancamento" onsubmit="saveLancamento(event)" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
+        <div class="modal-body">
+          <input type="hidden" id="lanc-id">
+          <input type="hidden" id="lanc-type" value="Receita" required>
+          <input type="hidden" id="lanc-status" value="Pago" required>
+
+          <div class="form-group">
+            <label>Tipo de Operação</label>
+            <div class="segmented-control">
+              <button type="button" class="seg-btn active-rec" id="seg-type-rec" onclick="selectLancType('Receita')">↓ Receita</button>
+              <button type="button" class="seg-btn" id="seg-type-desp" onclick="selectLancType('Despesa')">↑ Despesa</button>
+            </div>
+          </div>
+
+          <div class="period-grid-2">
+            <div class="form-group">
+              <label>Valor (R$)</label>
+              <input type="number" step="0.01" min="0.01" inputmode="decimal" id="lanc-val" class="form-control tabular-nums" placeholder="0,00" required>
+            </div>
+            <div class="form-group">
+              <label>Data</label>
+              <input type="date" id="lanc-date" class="form-control" required>
+            </div>
+          </div>
+
+          <div class="period-grid-2">
+            <div class="form-group">
+              <label>Categoria</label>
+              <select id="lanc-cat" class="form-control" required>
+                <option value="" disabled selected>Selecione</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Sócio Responsável</label>
+              <select id="lanc-partner" class="form-control" required>
+                <option value="" disabled selected>Selecione</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Descrição do Lançamento</label>
+            <input type="text" id="lanc-desc" class="form-control" placeholder="Ex: Passeio de lancha, Abastecimento..." required>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Situação do Pagamento</label>
+            <div class="segmented-control">
+              <button type="button" class="seg-btn active-pago" id="seg-status-pago" onclick="selectLancStatus('Pago')">✅ Pago</button>
+              <button type="button" class="seg-btn" id="seg-status-pend" onclick="selectLancStatus('Pendente')">⏳ Pendente</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeLancamentoModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Lançamento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DE SOCIOS -->
+  <div class="modal-overlay" id="modal-partner">
+    <div class="modal-card">
+      <div class="modal-handle-bar"></div>
+      <div class="modal-header">
+        <h3 id="modal-partner-title" style="font-size:1rem; font-weight:800;">Gerenciar Sócio</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closePartnerModal()" style="border:none; font-size:1.25rem; min-height:36px;">✕</button>
+      </div>
+      <form id="form-partner-manage" onsubmit="savePartnerSubmit(event)" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
+        <div class="modal-body">
+          <input type="hidden" id="partner-original-name">
+          <div class="form-group">
+            <label>Nome do Sócio</label>
+            <input type="text" id="partner-name-input" class="form-control" placeholder="Nome do sócio" required>
+          </div>
+          <div class="form-group">
+            <label>Cota Societária (%)</label>
+            <input type="number" step="0.1" min="0" max="100" inputmode="decimal" id="partner-share-input" class="form-control" placeholder="50" required>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Definir Nova Senha (Opcional)</label>
+            <input type="password" id="partner-pass-input" class="form-control" placeholder="Deixe em branco para manter a atual">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closePartnerModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Sócio</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- SEÇÃO 2: LOGICA JAVASCRIPT                                        -->
+  <!-- ================================================================= -->
+  <script>
+    const STORAGE_KEY = 'rota_martins_db_v11_pro';
+    const SESSION_KEY = 'rota_martins_session_user';
+    const PRIVACY_KEY = 'rota_martins_privacy_mode';
+    const ADMIN_PASSWORD = "admin1234";
+
+    const GOOGLE_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbygx_j_6nBC3qADPSqVirmHMxWPVvTpAL4A42afLsBUntwv574R6AjJ-2w4nrHSK0dLlg/exec";
+
+    const MONTH_NAMES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    const PARTNER_COLORS = ['#15803d', '#ea580c', '#0284c7', '#8b5cf6', '#ec4899', '#f59e0b'];
+
+    const DEFAULT_CATEGORIES = [
+      { name: 'Passeios', type: 'Receita' },
+      { name: 'Vendas', type: 'Receita' },
+      { name: 'Locação de veículos', type: 'Receita' },
+      { name: 'Gasolina', type: 'Despesa' },
+      { name: 'Lavagem', type: 'Despesa' },
+      { name: 'Acessórios', type: 'Despesa' },
+      { name: 'Retiradas', type: 'Despesa' }
+    ];
+
+    function getInitialDB() {
+      return {
+        partners: {
+          'Luís': { share: 50, pass: null },
+          'Marcelo': { share: 50, pass: null }
+        },
+        categories: [...DEFAULT_CATEGORIES],
+        transactions: []
+      };
+    }
+
+    let db = getInitialDB();
+    let currentUser = null;
+    let isPrivacyHidden = localStorage.getItem(PRIVACY_KEY) === 'true';
+
+    // ===================================================================
+    // INICIALIZACAO
+    // ===================================================================
+    async function init() {
+      loadDatabaseSafe();
+      applyPrivacyVisuals();
+
+      const savedUser = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
+      if (savedUser && (savedUser === 'Administrador' || (db.partners && db.partners[savedUser]))) {
+        currentUser = savedUser;
+        document.getElementById('auth-screen').style.display = 'none';
+        updateHeaderUserDisplay();
+        refreshAllViews();
+      } else {
+        renderAuthDropdown();
+        checkPartnerHasPassword();
+      }
+
+      renderCategorias();
+      populateCategoryFilters();
+      populatePartnerSelects();
+
+      autoSyncFromCloud();
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeLancamentoModal();
+          closePartnerModal();
+          toggleSidebar(false);
+        }
+      });
+
+      document.querySelectorAll('.modal-overlay').forEach(overlay => {
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) {
+            closeLancamentoModal();
+            closePartnerModal();
+          }
+        });
+      });
+    }
+
+    function togglePrivacyMode() {
+      isPrivacyHidden = !isPrivacyHidden;
+      localStorage.setItem(PRIVACY_KEY, isPrivacyHidden);
+      applyPrivacyVisuals();
+      refreshAllViews();
+    }
+
+    function applyPrivacyVisuals() {
+      const btn = document.getElementById('btn-privacy-toggle');
+      if (btn) {
+        btn.innerText = isPrivacyHidden ? '🙈' : '👁️';
+        btn.title = isPrivacyHidden ? 'Mostrar Valores' : 'Ocultar Valores';
+      }
+    }
+
+    function updateHeaderUserDisplay() {
+      const nameEl = document.getElementById('header-user-name');
+      const iconEl = document.getElementById('header-user-icon');
+      const sideEl = document.getElementById('sidebar-logged-user');
+
+      if (currentUser === 'Administrador') {
+        nameEl.innerText = 'Admin';
+        iconEl.innerText = '🛡️';
+        sideEl.innerText = 'Perfil: Administrador';
+      } else {
+        nameEl.innerText = currentUser;
+        iconEl.innerText = '🟢';
+        sideEl.innerText = `Sócio: ${currentUser}`;
+      }
+    }
+
+    function loadDatabaseSafe() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          db = getInitialDB();
+          persistData();
+          return;
+        }
+
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') throw new Error('Dados corrompidos');
+
+        db.partners = (parsed.partners && Object.keys(parsed.partners).length > 0) ? parsed.partners : getInitialDB().partners;
+        db.categories = (parsed.categories && Array.isArray(parsed.categories) && parsed.categories.length > 0) ? parsed.categories : getInitialDB().categories;
+        db.transactions = (parsed.transactions && Array.isArray(parsed.transactions)) ? parsed.transactions : [];
+      } catch (err) {
+        db = getInitialDB();
+        persistData();
+      }
+    }
+
+    function persistData(skipCloud = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        if (!skipCloud) {
+          updateCloudStatus('pending');
+          backgroundSyncToCloud();
+        }
+      } catch (e) {
+        showToast('Erro ao salvar no dispositivo.', 'error');
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+      toast.innerHTML = `<span>${icons[type] || 'ℹ️'}</span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-10px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3500);
+    }
+
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+      if (!sidebar || !overlay) return;
+
+      if (open === true) {
+        sidebar.classList.add('open');
+        overlay.classList.add('open');
+      } else if (open === false) {
+        sidebar.classList.remove('open');
+        overlay.classList.remove('open');
+      } else {
+        sidebar.classList.toggle('open');
+        overlay.classList.toggle('open');
+      }
+    }
+
+    // ===================================================================
+    // NUVEM: STATUS DISCRETO
+    // ===================================================================
+    function updateCloudStatus(status) {
+      const dot = document.getElementById('cloud-status-dot');
+      const text = document.getElementById('cloud-status-text');
+      if (!dot || !text) return;
+
+      dot.className = 'cloud-dot';
+
+      if (status === 'synced') {
+        text.innerText = 'Sincronizado';
+      } else if (status === 'syncing') {
+        dot.classList.add('syncing');
+        text.innerText = 'Sincronizando...';
+      } else if (status === 'pending') {
+        dot.classList.add('pending');
+        text.innerText = 'Pendente';
+      } else {
+        dot.classList.add('error');
+        text.innerText = 'Sem conexão';
+      }
+    }
+
+    async function backgroundSyncToCloud() {
+      try {
+        await fetch(GOOGLE_SHEETS_API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(db)
+        });
+        updateCloudStatus('synced');
+      } catch (e) {
+        updateCloudStatus('pending');
+      }
+    }
+
+    async function syncCloudNow() {
+      updateCloudStatus('syncing');
+      showToast('Sincronizando com o Google Sheets...', 'warning');
+
+      try {
+        await fetch(GOOGLE_SHEETS_API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(db)
+        });
+
+        updateCloudStatus('synced');
+        showToast('Nuvem atualizada com sucesso!', 'success');
+      } catch (err) {
+        updateCloudStatus('error');
+        showToast('Falha ao conectar com o Google Sheets.', 'error');
+      }
+    }
+
+    async function autoSyncFromCloud() {
+      try {
+        const response = await fetch(GOOGLE_SHEETS_API_URL, { method: 'GET' });
+        const cloudData = await response.json();
+
+        if (cloudData && typeof cloudData === 'object' && !cloudData.empty) {
+          if (cloudData.transactions && Array.isArray(cloudData.transactions)) {
+            if (cloudData.transactions.length > db.transactions.length) {
+              db = cloudData;
+              persistData(true);
+              refreshAllViews();
+              showToast('Dados sincronizados da nuvem!', 'info');
+            }
+          }
+          updateCloudStatus('synced');
+        } else {
+          updateCloudStatus('synced');
+        }
+      } catch (e) {
+        updateCloudStatus('pending');
+      }
+    }
+
+    // ===================================================================
+    // AUTENTICACAO
+    // ===================================================================
+    function renderAuthDropdown() {
+      const select = document.getElementById('login-partner-select');
+      select.innerHTML = '<option value="" disabled selected>Selecione o perfil...</option>';
+      select.innerHTML += '<option value="Administrador">Administrador Geral</option>';
+
+      Object.keys(db.partners).forEach(name => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = `Sócio ${name} (${db.partners[name].share}% Cota)`;
+        select.appendChild(opt);
+      });
+    }
+
+    function checkPartnerHasPassword() {
+      const selected = document.getElementById('login-partner-select').value;
+      const notice = document.getElementById('first-access-notice');
+      const confirmContainer = document.getElementById('confirm-password-container');
+      const label = document.getElementById('password-label');
+      const btn = document.getElementById('auth-submit-btn');
+
+      if (!selected) {
+        notice.style.display = 'none';
+        confirmContainer.style.display = 'none';
+        label.innerText = 'Senha de Acesso';
+        btn.innerText = 'Entrar no Sistema';
+        return;
+      }
+
+      if (selected === 'Administrador') {
+        notice.style.display = 'none';
+        confirmContainer.style.display = 'none';
+        label.innerText = 'Senha do Administrador';
+        btn.innerText = 'Entrar como Administrador';
+        document.getElementById('login-password-confirm').required = false;
+        return;
+      }
+
+      const partnerData = db.partners[selected];
+      if (!partnerData || !partnerData.pass) {
+        notice.style.display = 'block';
+        confirmContainer.style.display = 'block';
+        label.innerText = 'Cadastrar Nova Senha';
+        btn.innerText = 'Cadastrar Senha e Entrar';
+        document.getElementById('login-password-confirm').required = true;
+      } else {
+        notice.style.display = 'none';
+        confirmContainer.style.display = 'none';
+        label.innerText = 'Senha de Acesso';
+        btn.innerText = 'Entrar no Sistema';
+        document.getElementById('login-password-confirm').required = false;
+      }
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const profile = document.getElementById('login-partner-select').value;
+      const pass = document.getElementById('login-password').value;
+      const confirmPass = document.getElementById('login-password-confirm').value;
+
+      if (!profile) {
+        showToast('Selecione seu perfil primeiro.', 'warning');
+        return;
+      }
+
+      if (profile === 'Administrador') {
+        if (pass !== ADMIN_PASSWORD) {
+          showToast('Senha de Administrador incorreta!', 'error');
+          return;
+        }
+        currentUser = 'Administrador';
+      } else {
+        if (!db.partners[profile].pass) {
+          if (pass.length < 4) {
+            showToast('A senha deve ter pelo menos 4 caracteres.', 'warning');
+            return;
+          }
+          if (pass !== confirmPass) {
+            showToast('As senhas digitadas não coincidem.', 'error');
+            return;
+          }
+          db.partners[profile].pass = pass;
+          persistData();
+          showToast(`Senha cadastrada para ${profile}!`, 'success');
+        } else {
+          if (db.partners[profile].pass !== pass) {
+            showToast('Senha incorreta.', 'error');
+            return;
+          }
+        }
+        currentUser = profile;
+      }
+
+      sessionStorage.setItem(SESSION_KEY, currentUser);
+      localStorage.setItem(SESSION_KEY, currentUser);
+
+      document.getElementById('auth-screen').style.display = 'none';
+      updateHeaderUserDisplay();
+      document.getElementById('login-password').value = '';
+      document.getElementById('login-password-confirm').value = '';
+
+      showToast(`Bem-vindo, ${currentUser}!`, 'success');
+      refreshAllViews();
+    }
+
+    function logout() {
+      currentUser = null;
+      sessionStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById('auth-screen').style.display = 'flex';
+      renderAuthDropdown();
+      checkPartnerHasPassword();
+    }
+
+    // ===================================================================
+    // NAVEGACAO E ABAS
+    // ===================================================================
+    function navigate(tabId) {
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.b-nav-item').forEach(el => el.classList.remove('active'));
+
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.add('active');
+
+      const btn = Array.from(document.querySelectorAll('.nav-btn')).find(b => b.getAttribute('onclick')?.includes(tabId));
+      if (btn) btn.classList.add('active');
+
+      const bnav = document.getElementById(`bnav-${tabId}`);
+      if (bnav) bnav.classList.add('active');
+
+      const titles = {
+        dashboard: 'Dashboard',
+        lancamentos: 'Extrato',
+        categorias: 'Categorias',
+        socios: 'Sócios e Rateio',
+        fechamento: 'Fechamento',
+        relatorios: 'DRE Geral',
+        backup: 'Backup (.xlsx)'
+      };
+      document.getElementById('page-title').innerText = titles[tabId] || 'Rota Martins';
+      toggleSidebar(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (tabId === 'dashboard') {
+        requestAnimationFrame(() => renderCharts());
+      }
+    }
+
+    function refreshAllViews() {
+      renderDashboard();
+      renderLancamentos();
+      renderCategorias();
+      renderPartners();
+      populatePartnerSelects();
+      populateCategoryFilters();
+      calcFechamentoMensal();
+      renderDRE();
+    }
+
+    // ===================================================================
+    // DASHBOARD INTERATIVO COM 3 GRAFICOS
+    // ===================================================================
+    function renderDashboard() {
+      const year = document.getElementById('dash-filter-year').value;
+      const month = document.getElementById('dash-filter-month').value;
+
+      let saldoGeral = 0;
+      let recFiltradas = 0;
+      let despFiltradas = 0;
+      let retFiltradas = 0;
+
+      db.transactions.forEach(t => {
+        const v = Number(t.val) || 0;
+        if (t.status === 'Pago') {
+          if (t.type === 'Receita') saldoGeral += v;
+          else saldoGeral -= v;
+        }
+
+        const matchYear = !year || (t.date && t.date.startsWith(year));
+        const matchMonth = !month || (t.date && t.date.slice(5, 7) === month);
+
+        if (matchYear && matchMonth) {
+          if (t.type === 'Receita') recFiltradas += v;
+          else if (t.cat === 'Retiradas') retFiltradas += v;
+          else despFiltradas += v;
+        }
+      });
+
+      document.getElementById('kpi-saldo').innerText = formatMoneySensitive(saldoGeral);
+      document.getElementById('kpi-receitas').innerText = formatMoneySensitive(recFiltradas);
+      document.getElementById('kpi-despesas').innerText = formatMoneySensitive(despFiltradas);
+      document.getElementById('kpi-retiradas').innerText = formatMoneySensitive(retFiltradas);
+
+      const filteredRecents = db.transactions.filter(t => {
+        if (!t.date) return false;
+        if (year && !t.date.startsWith(year)) return false;
+        if (month && t.date.slice(5, 7) !== month) return false;
+        return true;
+      }).sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
+
+      const feedMobile = document.getElementById('dashboard-tx-feed');
+      if (filteredRecents.length === 0) {
+        feedMobile.innerHTML = '<div style="text-align:center; padding:22px; color:var(--text-muted); font-size:0.86rem;">Nenhum lançamento no período.</div>';
+      } else {
+        feedMobile.innerHTML = filteredRecents.map(t => {
+          const isRetirada = t.cat === 'Retiradas';
+          const iconType = isRetirada ? 'retirada' : t.type.toLowerCase();
+          const iconSymbol = isRetirada ? '🤝' : (t.type === 'Receita' ? '↓' : '↑');
+          const colorStyle = isRetirada ? 'color:var(--orange);' : (t.type === 'Receita' ? 'color:var(--primary);' : 'color:var(--danger);');
+          const prefix = t.type === 'Receita' ? '+' : '-';
+          const statusBg = t.status === 'Pago' ? 'background:#e0f2fe; color:#0369a1;' : 'background:#fef3c7; color:#b45309;';
+
+          return `
+            <div class="tx-feed-item">
+              <div class="tx-feed-icon ${iconType}">${iconSymbol}</div>
+              <div class="tx-feed-info">
+                <div class="desc">${escapeHtml(t.desc)}</div>
+                <div class="sub">${formatDate(t.date)} &bull; ${escapeHtml(t.cat)} &bull; <strong>${escapeHtml(t.partner)}</strong></div>
+              </div>
+              <div class="tx-feed-val">
+                <div class="amount tabular-nums" style="${colorStyle}">${prefix} ${formatMoneySensitive(t.val)}</div>
+                <span class="status-pill" style="${statusBg}">${t.status}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const tbody = document.getElementById('dashboard-table-body');
+      tbody.innerHTML = filteredRecents.map(t => `
+        <tr>
+          <td>${formatDate(t.date)}</td>
+          <td><span class="badge badge-${t.cat === 'Retiradas' ? 'retirada' : t.type.toLowerCase()}">${t.cat === 'Retiradas' ? 'Retirada' : t.type}</span></td>
+          <td><strong>${escapeHtml(t.cat)}</strong></td>
+          <td>${escapeHtml(t.desc)}</td>
+          <td>${escapeHtml(t.partner)}</td>
+          <td class="tabular-nums" style="font-weight:800; color:${t.type === 'Receita' ? 'var(--primary)' : 'var(--danger)'}">${formatMoneySensitive(t.val)}</td>
+          <td><span class="badge badge-${t.status.toLowerCase()}">${t.status}</span></td>
+        </tr>
+      `).join('') || '<tr><td colspan="7" style="text-align:center; padding:18px; color:var(--text-muted);">Nenhum lançamento no período selecionado.</td></tr>';
+
+      requestAnimationFrame(() => renderCharts());
+    }
+
+    function renderCharts() {
+      renderFluxoChart();
+      renderDespesasDonut();
+      renderRetiradasSociosChart();
+    }
+
+    // ===================================================================
+    // GRAFICO 1: FLUXO MENSAL
+    // ===================================================================
+    function renderFluxoChart() {
+      const canvas = document.getElementById('chart-fluxo');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const w = rect.width;
+      const h = rect.height;
+
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const selectedYear = document.getElementById('dash-filter-year').value;
+      let targetYear = selectedYear;
+
+      if (!targetYear) {
+        if (db.transactions.length > 0) {
+          const years = db.transactions.map(t => t.date ? t.date.slice(0, 4) : '').filter(Boolean).sort();
+          targetYear = years[years.length - 1] || new Date().getFullYear().toString();
+        } else {
+          targetYear = new Date().getFullYear().toString();
+        }
+      }
+
+      const revs = new Array(12).fill(0);
+      const exps = new Array(12).fill(0);
+
+      db.transactions.forEach(t => {
+        if (t.date && t.date.startsWith(targetYear)) {
+          const monthIdx = parseInt(t.date.slice(5, 7), 10) - 1;
+          if (monthIdx >= 0 && monthIdx < 12) {
+            if (t.type === 'Receita') revs[monthIdx] += Number(t.val) || 0;
+            else exps[monthIdx] += Number(t.val) || 0;
+          }
+        }
+      });
+
+      const maxVal = Math.max(...revs, ...exps, 1000) * 1.2;
+      const padLeft = 46;
+      const padBottom = 26;
+      const chartW = w - padLeft - 8;
+      const chartH = h - padBottom - 14;
+      const groupW = chartW / 12;
+      const barW = Math.max(4, Math.min(9, (groupW - 4) / 2));
+
+      ctx.strokeStyle = '#e2e8e4';
+      ctx.lineWidth = 0.8;
+      for (let i = 0; i <= 3; i++) {
+        const y = 10 + (chartH / 3) * i;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(w - 8, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 9px sans-serif';
+        ctx.textAlign = 'right';
+        const valLabel = maxVal * (1 - i / 3);
+        const shortVal = valLabel >= 1000 ? `${(valLabel / 1000).toFixed(1)}k` : valLabel.toFixed(0);
+        ctx.fillText(`R$${shortVal}`, padLeft - 5, y + 3);
+      }
+
+      MONTH_NAMES.forEach((mName, i) => {
+        const gx = padLeft + i * groupW;
+        const rh = (revs[i] / maxVal) * chartH;
+        const eh = (exps[i] / maxVal) * chartH;
+
+        if (rh > 0) {
+          ctx.fillStyle = '#15803d';
+          ctx.fillRect(gx + groupW / 2 - barW - 1, 10 + chartH - rh, barW, rh);
+        }
+
+        if (eh > 0) {
+          ctx.fillStyle = '#ea580c';
+          ctx.fillRect(gx + groupW / 2 + 1, 10 + chartH - eh, barW, eh);
+        }
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '700 8.5px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(mName.slice(0, 3), gx + groupW / 2, h - 8);
+      });
+    }
+
+    // ===================================================================
+    // GRAFICO 2: DESPESAS POR CATEGORIA (DONUT CENTRAL + LEGENDA RESPONSIVA)
+    // ===================================================================
+    function renderDespesasDonut() {
+      const canvas = document.getElementById('chart-despesas');
+      const legendBox = document.getElementById('despesas-legend-container');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const w = rect.width;
+      const h = rect.height;
+
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const year = document.getElementById('dash-filter-year').value;
+      const month = document.getElementById('dash-filter-month').value;
+
+      const totals = {};
+      let sum = 0;
+
+      db.transactions.filter(t => {
+        if (t.type !== 'Despesa') return false;
+        if (year && (!t.date || !t.date.startsWith(year))) return false;
+        if (month && (!t.date || t.date.slice(5, 7) !== month)) return false;
+        return true;
+      }).forEach(t => {
+        const v = Number(t.val) || 0;
+        totals[t.cat] = (totals[t.cat] || 0) + v;
+        sum += v;
+      });
+
+      const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+      if (sum === 0 || entries.length === 0) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Nenhuma despesa para o período.', w / 2, h / 2);
+        if (legendBox) legendBox.innerHTML = '';
+        return;
+      }
+
+      const colors = ['#ea580c', '#15803d', '#0284c7', '#8b5cf6', '#f59e0b', '#ec4899', '#14b8a6'];
+      const cx = w / 2;
+      const cy = h / 2;
+      const r = Math.min(w, h) * 0.42;
+      let start = -Math.PI / 2;
+
+      entries.forEach(([cat, val], idx) => {
+        const slice = (val / sum) * 2 * Math.PI;
+        ctx.fillStyle = colors[idx % colors.length];
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, start + slice);
+        ctx.closePath();
+        ctx.fill();
+        start += slice;
+      });
+
+      // Centro branco da rosca
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.62, 0, 2 * Math.PI);
+      ctx.fill();
+
+      // Texto central
+      ctx.fillStyle = '#64748b';
+      ctx.font = '700 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('TOTAL SAÍDAS', cx, cy - 6);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 12px sans-serif';
+      ctx.fillText(isPrivacyHidden ? 'R$ •••••' : formatMoney(sum), cx, cy + 12);
+
+      // Legenda em pills HTML responsiva (nunca corta no mobile)
+      if (legendBox) {
+        legendBox.innerHTML = entries.map(([cat, val], idx) => {
+          const pct = ((val / sum) * 100).toFixed(0);
+          const col = colors[idx % colors.length];
+          return `
+            <span class="legend-pill">
+              <span class="legend-dot" style="background:${col};"></span>
+              <span>${escapeHtml(cat)}</span>
+              <strong style="color:var(--text-muted);">${pct}%</strong>
+            </span>
+          `;
+        }).join('');
+      }
+    }
+
+    // ===================================================================
+    // GRAFICO 3: RETIRADAS SEGREGADAS POR SOCIO
+    // ===================================================================
+    function renderRetiradasSociosChart() {
+      const canvas = document.getElementById('chart-retiradas-socios');
+      const box = document.getElementById('retiradas-canvas-box');
+      if (!canvas || !box) return;
+
+      const year = document.getElementById('dash-filter-year').value;
+      const month = document.getElementById('dash-filter-month').value;
+
+      const partnerMap = {};
+      let totalRetiradoGeral = 0;
+
+      Object.keys(db.partners).forEach(pName => { partnerMap[pName] = 0; });
+
+      db.transactions.filter(t => {
+        if (t.cat !== 'Retiradas') return false;
+        if (year && (!t.date || !t.date.startsWith(year))) return false;
+        if (month && (!t.date || t.date.slice(5, 7) !== month)) return false;
+        return true;
+      }).forEach(t => {
+        const v = Number(t.val) || 0;
+        partnerMap[t.partner] = (partnerMap[t.partner] || 0) + v;
+        totalRetiradoGeral += v;
+      });
+
+      document.getElementById('total-retiradas-badge').innerText = `Total: ${formatMoneySensitive(totalRetiradoGeral)}`;
+
+      const entries = Object.entries(partnerMap);
+      const cardsContainer = document.getElementById('retiradas-socios-cards');
+
+      // Altura dinâmica baseada no número de sócios
+      const dynamicHeight = Math.max(100, entries.length * 42 + 16);
+      box.style.height = totalRetiradoGeral === 0 ? '90px' : `${dynamicHeight}px`;
+
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = box.getBoundingClientRect();
+      if (rect.width === 0) return;
+
+      const w = rect.width;
+      const h = rect.height;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      if (totalRetiradoGeral === 0) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Nenhuma retirada de sócio no período.', w / 2, h / 2);
+        cardsContainer.innerHTML = '';
+        return;
+      }
+
+      const barHeight = 22;
+      const labelAreaW = 82;
+      const valueAreaW = 78;
+      const trackW = Math.max(60, w - labelAreaW - valueAreaW - 16);
+      let startY = 14;
+      let cardsHtml = '';
+
+      entries.forEach(([pName, val], idx) => {
+        const pct = totalRetiradoGeral > 0 ? (val / totalRetiradoGeral) : 0;
+        const color = PARTNER_COLORS[idx % PARTNER_COLORS.length];
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '700 11px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(pName.slice(0, 11), 4, startY + barHeight / 2 + 4);
+
+        // Fundo da barra
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillRect(labelAreaW, startY, trackW, barHeight);
+
+        // Barra preenchida
+        ctx.fillStyle = color;
+        ctx.fillRect(labelAreaW, startY, Math.max(4, trackW * pct), barHeight);
+
+        // Valor à direita
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '800 10.5px sans-serif';
+        ctx.textAlign = 'right';
+        const valText = isPrivacyHidden ? '••••' : formatMoney(val).replace('R$', '').trim();
+        ctx.fillText(valText, w - 4, startY + barHeight / 2 + 4);
+
+        startY += barHeight + 18;
+
+        cardsHtml += `
+          <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:12px; padding:10px 12px; border-left:4px solid ${color};">
+            <div style="font-size:0.75rem; font-weight:800; color:var(--text);">${escapeHtml(pName)}</div>
+            <div class="tabular-nums" style="font-size:0.94rem; font-weight:900; color:${color}; margin:2px 0;">${formatMoneySensitive(val)}</div>
+            <div style="font-size:0.7rem; color:var(--text-muted); font-weight:700;">${(pct * 100).toFixed(1)}% das retiradas</div>
+          </div>
+        `;
+      });
+
+      cardsContainer.innerHTML = cardsHtml;
+    }
+
+    // ===================================================================
+    // LANCAMENTOS & FILTROS RAPIDOS
+    // ===================================================================
+    function setTypeFilterChip(btn, typeVal) {
+      document.querySelectorAll('[data-type-chip]').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('filter-type').value = typeVal;
+      renderLancamentos();
+    }
+
+    function toggleAdvancedFilters() {
+      const box = document.getElementById('advanced-filters-box');
+      const btn = document.getElementById('btn-toggle-adv-filters');
+      box.classList.toggle('open');
+      btn.classList.toggle('active', box.classList.contains('open'));
+    }
+
+    function renderLancamentos() {
+      const search = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
+      const year = document.getElementById('filter-year').value;
+      const month = document.getElementById('filter-month').value;
+      const type = document.getElementById('filter-type').value;
+      const cat = document.getElementById('filter-cat').value;
+      const partner = document.getElementById('filter-partner').value;
+
+      const filtered = db.transactions.filter(t => {
+        if (!t.date) return false;
+        if (year && !t.date.startsWith(year)) return false;
+        if (month && t.date.slice(5, 7) !== month) return false;
+        if (type && t.type !== type) return false;
+        if (cat && t.cat !== cat) return false;
+        if (partner && t.partner !== partner) return false;
+        if (search) {
+          const hay = `${t.desc} ${t.cat} ${t.partner}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      }).sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      // Resumo do Extrato Filtrado
+      let sumRec = 0;
+      let sumDesp = 0;
+      filtered.forEach(t => {
+        const v = Number(t.val) || 0;
+        if (t.type === 'Receita') sumRec += v;
+        else sumDesp += v;
+      });
+      const sumSaldo = sumRec - sumDesp;
+
+      document.getElementById('ext-sum-rec').innerText = formatMoneySensitive(sumRec);
+      document.getElementById('ext-sum-desp').innerText = formatMoneySensitive(sumDesp);
+      const saldoEl = document.getElementById('ext-sum-saldo');
+      saldoEl.innerText = formatMoneySensitive(sumSaldo);
+      saldoEl.style.color = sumSaldo >= 0 ? 'var(--primary)' : 'var(--danger)';
+
+      // 1. Feed Mobile
+      const feed = document.getElementById('lancamentos-tx-feed');
+      if (filtered.length === 0) {
+        feed.innerHTML = '<div style="text-align:center; padding:26px 12px; color:var(--text-muted); font-size:0.86rem;">Nenhum lançamento encontrado com esses filtros.</div>';
+      } else {
+        feed.innerHTML = filtered.map(t => {
+          const isRetirada = t.cat === 'Retiradas';
+          const iconType = isRetirada ? 'retirada' : t.type.toLowerCase();
+          const iconSymbol = isRetirada ? '🤝' : (t.type === 'Receita' ? '↓' : '↑');
+          const colorStyle = isRetirada ? 'color:var(--orange);' : (t.type === 'Receita' ? 'color:var(--primary);' : 'color:var(--danger);');
+          const prefix = t.type === 'Receita' ? '+' : '-';
+          const statusBg = t.status === 'Pago' ? 'background:#e0f2fe; color:#0369a1;' : 'background:#fef3c7; color:#b45309;';
+
+          return `
+            <div class="tx-feed-item">
+              <div class="tx-feed-icon ${iconType}">${iconSymbol}</div>
+              <div class="tx-feed-info">
+                <div class="desc">${escapeHtml(t.desc)}</div>
+                <div class="sub">${formatDate(t.date)} &bull; ${escapeHtml(t.cat)} &bull; <strong>${escapeHtml(t.partner)}</strong></div>
+                <div class="tx-feed-actions">
+                  <button type="button" class="tx-mini-btn" onclick="editLancamento('${t.id}')">✏️ Editar</button>
+                  <button type="button" class="tx-mini-btn danger" onclick="deleteLancamento('${t.id}')">🗑️ Excluir</button>
+                </div>
+              </div>
+              <div class="tx-feed-val">
+                <div class="amount tabular-nums" style="${colorStyle}">${prefix} ${formatMoneySensitive(t.val)}</div>
+                <span class="status-pill" style="${statusBg}">${t.status}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 2. Tabela Desktop
+      const tbody = document.getElementById('lancamentos-table-body');
+      tbody.innerHTML = filtered.map(t => `
+        <tr>
+          <td>${formatDate(t.date)}</td>
+          <td><span class="badge badge-${t.cat === 'Retiradas' ? 'retirada' : t.type.toLowerCase()}">${t.cat === 'Retiradas' ? 'Retirada' : t.type}</span></td>
+          <td><strong>${escapeHtml(t.cat)}</strong></td>
+          <td>${escapeHtml(t.desc)}</td>
+          <td>${escapeHtml(t.partner)}</td>
+          <td class="tabular-nums" style="font-weight:800; color:${t.type === 'Receita' ? 'var(--primary)' : 'var(--danger)'}">
+            ${formatMoneySensitive(t.val)}
+          </td>
+          <td><span class="badge badge-${t.status.toLowerCase()}">${t.status}</span></td>
+          <td style="text-align:right; white-space:nowrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="editLancamento('${t.id}')">✏️</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteLancamento('${t.id}')">🗑️</button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="8" style="text-align:center; padding:20px; color:var(--text-muted);">Nenhum lançamento encontrado para os filtros.</td></tr>';
+    }
+
+    // ===================================================================
+    // MODAL LANCAMENTO (CONTROLES SEGMENTADOS + QUICK LAUNCH)
+    // ===================================================================
+    function selectLancType(typeVal) {
+      document.getElementById('lanc-type').value = typeVal;
+      const btnRec = document.getElementById('seg-type-rec');
+      const btnDesp = document.getElementById('seg-type-desp');
+
+      btnRec.className = 'seg-btn' + (typeVal === 'Receita' ? ' active-rec' : '');
+      btnDesp.className = 'seg-btn' + (typeVal === 'Despesa' ? ' active-desp' : '');
+
+      updateCategoryOptions();
+    }
+
+    function selectLancStatus(statusVal) {
+      document.getElementById('lanc-status').value = statusVal;
+      const btnPago = document.getElementById('seg-status-pago');
+      const btnPend = document.getElementById('seg-status-pend');
+
+      btnPago.className = 'seg-btn' + (statusVal === 'Pago' ? ' active-pago' : '');
+      btnPend.className = 'seg-btn' + (statusVal === 'Pendente' ? ' active-pend' : '');
+    }
+
+    function openQuickLancamento(defaultType, defaultCat = '') {
+      openLancamentoModal();
+      selectLancType(defaultType);
+      if (defaultCat) {
+        const catSelect = document.getElementById('lanc-cat');
+        catSelect.value = defaultCat;
+        if (defaultCat === 'Retiradas') {
+          document.getElementById('lanc-desc').value = 'Retirada de sócio';
+        }
+      }
+    }
+
+    function openLancamentoModal() {
+      document.getElementById('form-lancamento').reset();
+      document.getElementById('lanc-id').value = '';
+      document.getElementById('lanc-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('lanc-desc').value = '';
+      document.getElementById('lanc-val').value = '';
+
+      selectLancType('Receita');
+      selectLancStatus('Pago');
+      populatePartnerSelects();
+
+      // Pré-seleciona sócio logado se for sócio
+      if (currentUser && currentUser !== 'Administrador' && db.partners[currentUser]) {
+        document.getElementById('lanc-partner').value = currentUser;
+      }
+
+      document.getElementById('modal-title').innerText = 'Novo Lançamento';
+      document.getElementById('modal-lancamento').classList.add('active');
+    }
+
+    function closeLancamentoModal() {
+      document.getElementById('modal-lancamento').classList.remove('active');
+    }
+
+    function updateCategoryOptions() {
+      const type = document.getElementById('lanc-type').value;
+      const select = document.getElementById('lanc-cat');
+      const currentVal = select.value;
+      select.innerHTML = '<option value="" disabled selected>Selecione a Categoria</option>';
+
+      db.categories.filter(c => c.type === type).forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.name;
+        opt.textContent = c.name;
+        select.appendChild(opt);
+      });
+
+      if (currentVal && db.categories.some(c => c.type === type && c.name === currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function saveLancamento(e) {
+      e.preventDefault();
+      const id = document.getElementById('lanc-id').value;
+      const type = document.getElementById('lanc-type').value;
+      const date = document.getElementById('lanc-date').value;
+      const cat = document.getElementById('lanc-cat').value;
+      const desc = document.getElementById('lanc-desc').value.trim();
+      const val = parseFloat(document.getElementById('lanc-val').value);
+      const partner = document.getElementById('lanc-partner').value;
+      const status = document.getElementById('lanc-status').value;
+
+      if (!type || !date || !cat || !desc || isNaN(val) || val <= 0 || !partner || !status) {
+        showToast('Preencha todos os campos obrigatórios.', 'warning');
+        return;
+      }
+
+      const record = { id: id || 'rm_' + Date.now(), type, date, cat, desc, val, partner, status };
+
+      if (id) {
+        const idx = db.transactions.findIndex(t => t.id === id);
+        if (idx !== -1) db.transactions[idx] = record;
+        showToast('Lançamento atualizado!');
+      } else {
+        db.transactions.push(record);
+        showToast('Lançamento cadastrado com sucesso!');
+      }
+
+      persistData();
+      closeLancamentoModal();
+      refreshAllViews();
+    }
+
+    function editLancamento(id) {
+      const t = db.transactions.find(x => x.id === id);
+      if (!t) return;
+
+      document.getElementById('lanc-id').value = t.id;
+      selectLancType(t.type);
+      document.getElementById('lanc-cat').value = t.cat;
+      document.getElementById('lanc-date').value = t.date;
+      document.getElementById('lanc-desc').value = t.desc;
+      document.getElementById('lanc-val').value = t.val;
+      document.getElementById('lanc-partner').value = t.partner;
+      selectLancStatus(t.status);
+
+      document.getElementById('modal-title').innerText = 'Editar Lançamento';
+      document.getElementById('modal-lancamento').classList.add('active');
+    }
+
+    function deleteLancamento(id) {
+      if (!confirm('Deseja excluir este lançamento?')) return;
+      db.transactions = db.transactions.filter(t => t.id !== id);
+      persistData();
+      showToast('Lançamento removido.');
+      refreshAllViews();
+    }
+
+    // ===================================================================
+    // CADASTRO DE CATEGORIAS (CARDS MOBILE + TABELA DESKTOP)
+    // ===================================================================
+    function renderCategorias() {
+      const tbody = document.getElementById('categories-table-body');
+      const mobileList = document.getElementById('categories-mobile-list');
+
+      tbody.innerHTML = db.categories.map((c, idx) => `
+        <tr>
+          <td><strong>${escapeHtml(c.name)}</strong></td>
+          <td><span class="badge badge-${c.type === 'Receita' ? 'receita' : 'despesa'}">${c.type}</span></td>
+          <td style="text-align:right;">
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteCategory(${idx})">🗑️ Excluir</button>
+          </td>
+        </tr>
+      `).join('');
+
+      mobileList.innerHTML = db.categories.map((c, idx) => `
+        <div class="m-data-card" style="padding:12px 14px;">
+          <div class="m-card-top">
+            <div>
+              <div style="font-weight:800; font-size:0.94rem; margin-bottom:4px;">${escapeHtml(c.name)}</div>
+              <span class="badge badge-${c.type === 'Receita' ? 'receita' : 'despesa'}">${c.type}</span>
+            </div>
+            <button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteCategory(${idx})">🗑️ Excluir</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function saveCategorySubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('cat-name-input').value.trim();
+      const type = document.getElementById('cat-type-input').value;
+
+      if (!name || !type) {
+        showToast('Preencha os campos da categoria.', 'warning');
+        return;
+      }
+
+      if (db.categories.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+        showToast('Esta categoria já existe.', 'warning');
+        return;
+      }
+
+      db.categories.push({ name, type });
+      persistData();
+      document.getElementById('form-category').reset();
+      renderCategorias();
+      populateCategoryFilters();
+      showToast('Categoria adicionada!');
+    }
+
+    function deleteCategory(index) {
+      const cat = db.categories[index];
+      if (!confirm(`Remover a categoria "${cat.name}"?`)) return;
+
+      db.categories.splice(index, 1);
+      persistData();
+      renderCategorias();
+      populateCategoryFilters();
+      showToast('Categoria removida.');
+    }
+
+    function populateCategoryFilters() {
+      const filterSelect = document.getElementById('filter-cat');
+      filterSelect.innerHTML = '<option value="" selected>Todas as Categorias</option>';
+      db.categories.forEach(c => {
+        filterSelect.innerHTML += `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`;
+      });
+    }
+
+    // ===================================================================
+    // CONTROLE DE SOCIOS E RATEIO (CARDS MOBILE + TABELA DESKTOP)
+    // ===================================================================
+    function renderPartners() {
+      const mobileList = document.getElementById('partners-mobile-list');
+      const tbody = document.getElementById('partners-table-body');
+
+      let totalShare = 0;
+      let mobileHtml = '';
+      let desktopHtml = '';
+
+      Object.keys(db.partners).forEach(name => {
+        const p = db.partners[name];
+        totalShare += Number(p.share) || 0;
+
+        const totalRetirado = db.transactions
+          .filter(t => t.partner === name && t.cat === 'Retiradas')
+          .reduce((acc, cur) => acc + (Number(cur.val) || 0), 0);
+
+        const initials = name.slice(0, 2).toUpperCase();
+
+        mobileHtml += `
+          <div class="m-data-card">
+            <div class="m-card-top">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div class="partner-avatar">${escapeHtml(initials)}</div>
+                <div>
+                  <div style="font-weight:800; font-size:0.96rem;">${escapeHtml(name)}</div>
+                  <span class="badge ${p.pass ? 'badge-pago' : 'badge-pendente'}" style="margin-top:3px;">${p.pass ? 'Senha Ativa' : 'Sem Senha'}</span>
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:1.15rem; font-weight:900; color:var(--primary);">${p.share}%</div>
+                <div style="font-size:0.68rem; color:var(--text-muted); font-weight:700;">COTA</div>
+              </div>
+            </div>
+
+            <div class="m-card-kv-grid">
+              <div class="m-kv">
+                <span class="k">Total Retirado</span>
+                <span class="v tabular-nums" style="color:var(--orange);">${formatMoneySensitive(totalRetirado)}</span>
+              </div>
+              <div class="m-kv" style="display:flex; align-items:flex-end; justify-content:flex-end; gap:6px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="resetPartnerPassword('${name}')" title="Resetar Senha">🔑</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="openPartnerModal('${name}')">✏️</button>
+                <button type="button" class="btn btn-danger-soft btn-sm" onclick="deletePartner('${name}')">🗑️</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        desktopHtml += `
+          <tr>
+            <td><strong>${escapeHtml(name)}</strong></td>
+            <td><strong>${p.share}%</strong></td>
+            <td class="tabular-nums">${formatMoneySensitive(totalRetirado)}</td>
+            <td><span class="badge ${p.pass ? 'badge-pago' : 'badge-pendente'}">${p.pass ? 'Senha Ativa' : 'Sem Senha'}</span></td>
+            <td style="text-align:right; white-space:nowrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="resetPartnerPassword('${name}')">🔑 Resetar Senha</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openPartnerModal('${name}')">✏️ Editar</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deletePartner('${name}')">🗑️</button>
+            </td>
+          </tr>
+        `;
+      });
+
+      mobileList.innerHTML = mobileHtml;
+      tbody.innerHTML = desktopHtml;
+
+      const quotaLabel = document.getElementById('quota-total-label');
+      const quotaFill = document.getElementById('quota-progress-fill');
+      const roundedShare = Math.round(totalShare * 10) / 10;
+      quotaLabel.innerText = `${roundedShare}% / 100%`;
+      quotaFill.style.width = `${Math.min(100, Math.max(0, roundedShare))}%`;
+      quotaFill.style.background = Math.round(totalShare) === 100 ? 'var(--primary)' : 'var(--orange)';
+
+      if (Math.round(totalShare) !== 100) {
+        quotaLabel.style.color = 'var(--orange)';
+      } else {
+        quotaLabel.style.color = 'var(--primary)';
+      }
+    }
+
+    function resetPartnerPassword(partnerName) {
+      if (!confirm(`Deseja resetar a senha do sócio "${partnerName}"?\nNo próximo login ele cadastrará uma nova senha.`)) return;
+
+      if (db.partners[partnerName]) {
+        db.partners[partnerName].pass = null;
+        persistData();
+        renderPartners();
+        showToast(`Senha do sócio ${partnerName} foi resetada!`, 'info');
+      }
+    }
+
+    function openPartnerModal(partnerName = null) {
+      document.getElementById('form-partner-manage').reset();
+      const origInput = document.getElementById('partner-original-name');
+      const nameInput = document.getElementById('partner-name-input');
+      const shareInput = document.getElementById('partner-share-input');
+      const modalTitle = document.getElementById('modal-partner-title');
+
+      if (partnerName && db.partners[partnerName]) {
+        origInput.value = partnerName;
+        nameInput.value = partnerName;
+        shareInput.value = db.partners[partnerName].share;
+        modalTitle.innerText = `Editar Sócio: ${partnerName}`;
+      } else {
+        origInput.value = '';
+        modalTitle.innerText = 'Incluir Novo Sócio';
+      }
+
+      document.getElementById('modal-partner').classList.add('active');
+    }
+
+    function closePartnerModal() {
+      document.getElementById('modal-partner').classList.remove('active');
+    }
+
+    function savePartnerSubmit(e) {
+      e.preventDefault();
+      const origName = document.getElementById('partner-original-name').value;
+      const newName = document.getElementById('partner-name-input').value.trim();
+      const newShare = parseFloat(document.getElementById('partner-share-input').value);
+      const newPass = document.getElementById('partner-pass-input').value;
+
+      if (!newName || isNaN(newShare)) {
+        showToast('Preencha os campos corretamente.', 'warning');
+        return;
+      }
+
+      if (origName && origName !== newName) {
+        db.transactions.forEach(t => {
+          if (t.partner === origName) t.partner = newName;
+        });
+        const oldData = db.partners[origName];
+        delete db.partners[origName];
+        db.partners[newName] = { share: newShare, pass: newPass ? newPass : oldData.pass };
+      } else if (origName) {
+        db.partners[origName].share = newShare;
+        if (newPass) db.partners[origName].pass = newPass;
+      } else {
+        if (db.partners[newName] || newName === 'Administrador') {
+          showToast('Nome indisponível ou já cadastrado.', 'warning');
+          return;
+        }
+        db.partners[newName] = { share: newShare, pass: newPass ? newPass : null };
+      }
+
+      persistData();
+      closePartnerModal();
+      renderAuthDropdown();
+      refreshAllViews();
+      showToast(`Sócio "${newName}" salvo com sucesso!`);
+    }
+
+    function deletePartner(partnerName) {
+      if (Object.keys(db.partners).length <= 1) {
+        showToast('Não é possível excluir o único sócio.', 'error');
+        return;
+      }
+
+      if (!confirm(`Deseja remover o sócio "${partnerName}"?`)) return;
+
+      delete db.partners[partnerName];
+      persistData();
+
+      if (currentUser === partnerName) {
+        logout();
+      } else {
+        renderAuthDropdown();
+        refreshAllViews();
+        showToast(`Sócio "${partnerName}" removido.`);
+      }
+    }
+
+    function populatePartnerSelects() {
+      const filterSelect = document.getElementById('filter-partner');
+      const lancSelect = document.getElementById('lanc-partner');
+
+      filterSelect.innerHTML = '<option value="" selected>Todos os Sócios</option>';
+      lancSelect.innerHTML = '<option value="" disabled selected>Selecione o Sócio</option>';
+
+      Object.keys(db.partners).forEach((name) => {
+        filterSelect.innerHTML += `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`;
+        lancSelect.innerHTML += `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`;
+      });
+    }
+
+    // ===================================================================
+    // FECHAMENTO MENSAL E RATEIO DE LUCRO (MOBILE + DESKTOP)
+    // ===================================================================
+    function calcFechamentoMensal() {
+      const year = document.getElementById('close-year').value;
+      const month = document.getElementById('close-month').value;
+
+      let recBruta = 0;
+      let despesasOperacionais = 0;
+      const partnerRetiradas = {};
+
+      Object.keys(db.partners).forEach(p => partnerRetiradas[p] = 0);
+
+      db.transactions.filter(t => {
+        if (!t.date) return false;
+        if (year && !t.date.startsWith(year)) return false;
+        if (month && t.date.slice(5, 7) !== month) return false;
+        return true;
+      }).forEach(t => {
+        const v = Number(t.val) || 0;
+        if (t.type === 'Receita') {
+          recBruta += v;
+        } else {
+          if (t.cat === 'Retiradas') {
+            if (partnerRetiradas[t.partner] !== undefined) {
+              partnerRetiradas[t.partner] += v;
+            }
+          } else {
+            despesasOperacionais += v;
+          }
+        }
+      });
+
+      const lucroDistribuivel = Math.max(0, recBruta - despesasOperacionais);
+
+      document.getElementById('fech-receitas').innerText = formatMoneySensitive(recBruta);
+      document.getElementById('fech-despesas').innerText = formatMoneySensitive(despesasOperacionais);
+      document.getElementById('fech-lucro').innerText = formatMoneySensitive(lucroDistribuivel);
+
+      const mobileList = document.getElementById('fechamento-mobile-list');
+      const tbody = document.getElementById('fechamento-table-body');
+
+      let mobileHtml = '';
+      let desktopHtml = '';
+
+      Object.keys(db.partners).forEach(name => {
+        const share = db.partners[name].share;
+        const cotaLucro = lucroDistribuivel * (share / 100);
+        const retiradas = partnerRetiradas[name] || 0;
+        const saldoFinal = cotaLucro - retiradas;
+        const saldoColor = saldoFinal >= 0 ? 'var(--primary)' : 'var(--danger)';
+
+        mobileHtml += `
+          <div class="m-data-card">
+            <div class="m-card-top">
+              <div>
+                <div style="font-weight:800; font-size:0.96rem;">${escapeHtml(name)}</div>
+                <div style="font-size:0.74rem; color:var(--text-muted); font-weight:700;">Cota: ${share}%</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:0.66rem; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Saldo a Receber</div>
+                <div class="tabular-nums" style="font-size:1.05rem; font-weight:900; color:${saldoColor};">${formatMoneySensitive(saldoFinal)}</div>
+              </div>
+            </div>
+            <div class="m-card-kv-grid">
+              <div class="m-kv">
+                <span class="k">Direito s/ Lucro</span>
+                <span class="v tabular-nums" style="color:var(--primary);">${formatMoneySensitive(cotaLucro)}</span>
+              </div>
+              <div class="m-kv">
+                <span class="k">Retiradas Feitas</span>
+                <span class="v tabular-nums" style="color:var(--orange);">${formatMoneySensitive(retiradas)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+
+        desktopHtml += `
+          <tr>
+            <td><strong>${escapeHtml(name)}</strong></td>
+            <td>${share}%</td>
+            <td class="tabular-nums" style="color:var(--primary); font-weight:800;">${formatMoneySensitive(cotaLucro)}</td>
+            <td class="tabular-nums" style="color:var(--orange); font-weight:800;">${formatMoneySensitive(retiradas)}</td>
+            <td class="tabular-nums" style="font-weight:900; color:${saldoColor}">
+              ${formatMoneySensitive(saldoFinal)}
+            </td>
+          </tr>
+        `;
+      });
+
+      mobileList.innerHTML = mobileHtml;
+      tbody.innerHTML = desktopHtml;
+    }
+
+    // ===================================================================
+    // DRE (MOBILE + DESKTOP)
+    // ===================================================================
+    function renderDRE() {
+      const year = document.getElementById('dre-filter-year').value;
+      const month = document.getElementById('dre-filter-month').value;
+
+      let totalRec = 0;
+      let totalDespOper = 0;
+      let totalRetiradas = 0;
+
+      const catTotals = {};
+      db.categories.forEach(c => catTotals[c.name] = 0);
+
+      const filtered = db.transactions.filter(t => {
+        if (!t.date) return false;
+        if (year && !t.date.startsWith(year)) return false;
+        if (month && t.date.slice(5, 7) !== month) return false;
+        return true;
+      });
+
+      filtered.forEach(t => {
+        const v = Number(t.val) || 0;
+        if (t.type === 'Receita') {
+          totalRec += v;
+          catTotals[t.cat] = (catTotals[t.cat] || 0) + v;
+        } else {
+          if (t.cat === 'Retiradas') {
+            totalRetiradas += v;
+          } else {
+            totalDespOper += v;
+            catTotals[t.cat] = (catTotals[t.cat] || 0) + v;
+          }
+        }
+      });
+
+      const resultadoOperacional = totalRec - totalDespOper;
+      const saldoFinalEmpresa = resultadoOperacional - totalRetiradas;
+
+      // Desktop HTML
+      const tbody = document.getElementById('dre-body');
+      let desktopHtml = `
+        <tr style="background:#f0fdf4; font-weight:800; color:var(--primary);">
+          <td>(+) RECEITA BRUTA OPERACIONAL</td>
+          <td class="tabular-nums" style="text-align:right;">${formatMoneySensitive(totalRec)}</td>
+        </tr>
+      `;
+
+      // Mobile HTML
+      const mobileBody = document.getElementById('dre-mobile-body');
+      let mobileHtml = `
+        <div class="dre-mobile-row header-row" style="background:#f0fdf4; color:var(--primary);">
+          <span>(+) RECEITA BRUTA</span>
+          <span class="tabular-nums">${formatMoneySensitive(totalRec)}</span>
+        </div>
+      `;
+
+      db.categories.filter(c => c.type === 'Receita').forEach(c => {
+        const valStr = formatMoneySensitive(catTotals[c.name] || 0);
+        desktopHtml += `<tr><td style="padding-left:20px;">• ${escapeHtml(c.name)}</td><td class="tabular-nums" style="text-align:right;">${valStr}</td></tr>`;
+        mobileHtml += `<div class="dre-mobile-row sub-row"><span>• ${escapeHtml(c.name)}</span><span class="tabular-nums">${valStr}</span></div>`;
+      });
+
+      desktopHtml += `
+        <tr style="background:#fef2f2; font-weight:800; color:var(--danger);">
+          <td>(-) CUSTOS E DESPESAS OPERACIONAIS</td>
+          <td class="tabular-nums" style="text-align:right;">${formatMoneySensitive(totalDespOper)}</td>
+        </tr>
+      `;
+
+      mobileHtml += `
+        <div class="dre-mobile-row header-row" style="background:#fef2f2; color:var(--danger);">
+          <span>(-) DESPESAS OPERACIONAIS</span>
+          <span class="tabular-nums">${formatMoneySensitive(totalDespOper)}</span>
+        </div>
+      `;
+
+      db.categories.filter(c => c.type === 'Despesa' && c.name !== 'Retiradas').forEach(c => {
+        const valStr = formatMoneySensitive(catTotals[c.name] || 0);
+        desktopHtml += `<tr><td style="padding-left:20px;">• ${escapeHtml(c.name)}</td><td class="tabular-nums" style="text-align:right;">${valStr}</td></tr>`;
+        mobileHtml += `<div class="dre-mobile-row sub-row"><span>• ${escapeHtml(c.name)}</span><span class="tabular-nums">${valStr}</span></div>`;
+      });
+
+      const finalColor = saldoFinalEmpresa >= 0 ? 'var(--primary)' : 'var(--danger)';
+
+      desktopHtml += `
+        <tr style="background:#fff7ed; font-weight:800; color:var(--orange);">
+          <td>(=) LUCRO OPERACIONAL DISTRIBUÍVEL</td>
+          <td class="tabular-nums" style="text-align:right;">${formatMoneySensitive(resultadoOperacional)}</td>
+        </tr>
+        <tr>
+          <td style="padding-left:20px;">(-) Retiradas dos Sócios</td>
+          <td class="tabular-nums" style="text-align:right; color:var(--orange); font-weight:700;">${formatMoneySensitive(totalRetiradas)}</td>
+        </tr>
+        <tr style="font-size:0.95rem; font-weight:900; background:#f8faf8;">
+          <td>(=) SALDO LÍQUIDO FINAL</td>
+          <td class="tabular-nums" style="text-align:right; color:${finalColor}">
+            ${formatMoneySensitive(saldoFinalEmpresa)}
+          </td>
+        </tr>
+      `;
+
+      mobileHtml += `
+        <div class="dre-mobile-row header-row" style="background:#fff7ed; color:var(--orange);">
+          <span>(=) LUCRO DISTRIBUÍVEL</span>
+          <span class="tabular-nums">${formatMoneySensitive(resultadoOperacional)}</span>
+        </div>
+        <div class="dre-mobile-row sub-row">
+          <span>(-) Retiradas dos Sócios</span>
+          <span class="tabular-nums" style="color:var(--orange); font-weight:700;">${formatMoneySensitive(totalRetiradas)}</span>
+        </div>
+        <div class="dre-mobile-row header-row" style="background:var(--primary-dark); color:#fff; margin-top:10px; padding:14px 12px;">
+          <span>(=) SALDO LÍQUIDO FINAL</span>
+          <span class="tabular-nums" style="font-size:1rem; color:${saldoFinalEmpresa >= 0 ? '#6ee7b7' : '#fca5a5'};">${formatMoneySensitive(saldoFinalEmpresa)}</span>
+        </div>
+      `;
+
+      tbody.innerHTML = desktopHtml;
+      mobileBody.innerHTML = mobileHtml;
+    }
+
+    // ===================================================================
+    // EXPORTACAO E IMPORTACAO EXCEL (.XLSX NATIVO)
+    // ===================================================================
+    function downloadSampleXLSX() {
+      const sampleData = [
+        {
+          "ID": "EX01",
+          "Data": "2026-03-01",
+          "Tipo": "Receita",
+          "Categoria": "Passeios",
+          "Descrição": "Passeio Turístico de Lancha",
+          "Sócio Responsável": "Luís",
+          "Valor (R$)": 3500.00,
+          "Status": "Pago"
+        },
+        {
+          "ID": "EX02",
+          "Data": "2026-03-02",
+          "Tipo": "Receita",
+          "Categoria": "Locação de veículos",
+          "Descrição": "Locação Utilitário 4x4",
+          "Sócio Responsável": "Marcelo",
+          "Valor (R$)": 4000.00,
+          "Status": "Pago"
+        },
+        {
+          "ID": "EX03",
+          "Data": "2026-03-03",
+          "Tipo": "Despesa",
+          "Categoria": "Gasolina",
+          "Descrição": "Abastecimento da Frota",
+          "Sócio Responsável": "Luís",
+          "Valor (R$)": 650.00,
+          "Status": "Pago"
+        }
+      ];
+
+      const ws = XLSX.utils.json_to_sheet(sampleData);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Modelo_Lançamentos");
+      XLSX.writeFile(wb, "Planilha_Exemplo_Rota_Martins.xlsx");
+      showToast('Planilha exemplo (.xlsx) baixada!');
+    }
+
+    function exportToXLSX() {
+      if (!db.transactions.length) {
+        showToast('Nenhum dado cadastrado para exportar.', 'warning');
+        return;
+      }
+
+      const exportRows = db.transactions.map(item => ({
+        "ID": item.id,
+        "Data": item.date,
+        "Tipo": item.type,
+        "Categoria": item.cat,
+        "Descrição": item.desc,
+        "Sócio Responsável": item.partner,
+        "Valor (R$)": Number(item.val) || 0,
+        "Status": item.status
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(exportRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Lançamentos");
+      XLSX.writeFile(wb, `Rota_Martins_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast('Planilha Excel (.xlsx) exportada com sucesso!');
+    }
+
+    function importFromXLSX() {
+      const fileInput = document.getElementById('excel-import-file');
+      if (!fileInput.files.length) {
+        showToast('Selecione um arquivo .xlsx primeiro.', 'warning');
+        return;
+      }
+
+      const file = fileInput.files[0];
+      const reader = new FileReader();
+
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const wb = XLSX.read(data, { type: 'array' });
+          const firstSheet = wb.Sheets[wb.SheetNames[0]];
+          const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+
+          if (!jsonData || jsonData.length === 0) {
+            showToast('Nenhum dado encontrado na planilha.', 'warning');
+            return;
+          }
+
+          function parseExcelDate(val) {
+            if (!val) return new Date().toISOString().slice(0, 10);
+            if (typeof val === 'number') {
+              const d = new Date((val - 25569) * 86400 * 1000);
+              return d.toISOString().slice(0, 10);
+            }
+            const s = String(val).trim();
+            if (s.includes('/')) {
+              const p = s.split('/');
+              if (p.length === 3) return `${p[2]}-${p[1].padStart(2, '0')}-${p[0].padStart(2, '0')}`;
+            }
+            return s.slice(0, 10);
+          }
+
+          const imported = jsonData.map((row, idx) => ({
+            id: String(row["ID"] || 'rm_' + (Date.now() + idx)),
+            date: parseExcelDate(row["Data"]),
+            type: String(row["Tipo"] || "Despesa").trim() === "Receita" ? "Receita" : "Despesa",
+            cat: String(row["Categoria"] || "Outros").trim(),
+            desc: String(row["Descrição"] || row["Descricao"] || "Importado via Excel").trim(),
+            partner: String(row["Sócio Responsável"] || row["Socio Responsavel"] || Object.keys(db.partners)[0]).trim(),
+            val: parseFloat(String(row["Valor (R$)"] || row["Valor"] || 0).replace(',', '.')) || 0,
+            status: String(row["Status"] || "Pago").trim() === "Pago" ? "Pago" : "Pendente"
+          }));
+
+          if (imported.length > 0) {
+            db.transactions = imported;
+            persistData();
+            refreshAllViews();
+            showToast(`${imported.length} lançamentos importados com sucesso!`);
+            navigate('dashboard');
+          }
+        } catch (err) {
+          console.error(err);
+          showToast('Erro ao processar a planilha .xlsx.', 'error');
+        }
+      };
+
+      reader.readAsArrayBuffer(file);
+    }
+
+    // ===================================================================
+    // UTILITARIOS
+    // ===================================================================
+    function formatMoney(val) {
+      return (Number(val) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatMoneySensitive(val) {
+      if (isPrivacyHidden) return 'R$ •••••';
+      return formatMoney(val);
+    }
+
+    function formatDate(dStr) {
+      if (!dStr || !dStr.includes('-')) return dStr || '';
+      const [y, m, d] = dStr.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[s]));
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+    window.addEventListener('resize', () => requestAnimationFrame(renderCharts));
+  </script>
+</body>
+</html>
+```
